@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Live Training Dashboard · hw-77a-x7du74</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1280px; height: 720px; overflow: hidden; background: #0e1116; color: #d8dee9;
+    font: 13px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  header { height: 40px; display: flex; align-items: center; gap: 22px; padding: 0 14px;
+    border-bottom: 1px solid #262c36; }
+  header b { color: #fff; font-size: 15px; }
+  header .clock { margin-left: auto; font-size: 18px; color: #fff; font-variant-numeric: tabular-nums; }
+  .phase { padding: 2px 8px; border-radius: 4px; background: #2b3545; color: #fff; }
+  .phase.train { background: #1f6f43; } .phase.eval { background: #7a5a12; }
+  main { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 8px;
+    padding: 8px; height: 680px; }
+  section { background: #151a22; border: 1px solid #262c36; border-radius: 6px; padding: 8px 10px;
+    overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
+  h2 { font-size: 12px; font-weight: 600; color: #8b98ab; text-transform: uppercase; letter-spacing: .04em;
+    margin-bottom: 6px; display: flex; justify-content: space-between; }
+  #pane1 img { width: 100%; height: 100%; object-fit: cover; object-position: top left; border-radius: 3px; }
+  #pane1 .ph { flex: 1; display: grid; place-items: center; color: #5d6878; border: 1px dashed #2d3440; }
+  .gpu { margin-bottom: 12px; }
+  .gpu .row { display: flex; justify-content: space-between; margin-bottom: 3px; }
+  .bar { height: 16px; background: #222a35; border-radius: 3px; overflow: hidden; margin-bottom: 4px; }
+  .bar i { display: block; height: 100%; }
+  .u i { background: #3fb27f; } .m i { background: #4f8fdc; }
+  svg text { fill: #8b98ab; font-size: 10px; }
+  .legend span { margin-right: 12px; } .legend i { display: inline-block; width: 10px; height: 3px;
+    vertical-align: middle; margin-right: 4px; }
+  .ev { margin-bottom: 10px; }
+  .big { font-size: 22px; color: #fff; }
+  .err0 { color: #3fb27f; } .err1 { color: #e5534b; }
+  .muted { color: #5d6878; }
+</style>
+</head>
+<body>
+<header>
+  <b>RoadCount · Live Training Dashboard</b>
+  <span>tag hw-77a-x7du74</span>
+  <span>nonce x7du74bgz3m6</span>
+  <span>evidence <span id="sha">—</span></span>
+  <span class="phase" id="phase">—</span>
+  <span class="clock" id="clock">—</span>
+</header>
+<main>
+  <section id="pane1"><h2><span>Modal · sandbox (2× GPU)</span><span id="p1t" class="muted"></span></h2>
+    <div class="ph" id="p1ph">waiting for capture…</div><img id="p1img" alt="" hidden></section>
+  <section><h2><span>nvidia-smi</span><span id="smit" class="muted"></span></h2><div id="gpus"></div></section>
+  <section><h2><span>train loss · val loss · val mAP50</span><span id="lastt" class="muted"></span></h2>
+    <div class="legend"><span><i style="background:#4f8fdc"></i>train_loss</span>
+      <span><i style="background:#e0a33a"></i>val_loss</span><span><i style="background:#3fb27f"></i>val mAP50 (right)</span></div>
+    <svg id="chart" width="610" height="270"></svg></section>
+  <section><h2><span>eval progress (via NGINX)</span><span></span></h2><div id="eval"></div></section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const pad = (n) => String(n).padStart(2, "0");
+function tick() {
+  const d = new Date();
+  $("clock").textContent = `${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())} ` +
+    `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())} UTC`;
+}
+setInterval(tick, 250); tick();
+
+function chart(c) {
+  const W = 610, H = 270, L = 42, R = 42, T = 8, B = 22, svg = $("chart");
+  const tr = c.train || [], va = c.val || [];
+  if (!tr.length && !va.length) { svg.innerHTML = `<text x="${W/2}" y="${H/2}" text-anchor="middle">no train-log yet</text>`; return; }
+  const xs = tr.map(p => p[0]).concat(va.map(p => p[0]));
+  const ls = tr.map(p => p[1]).concat(va.map(p => p[1]));
+  const x0 = Math.min(...xs), x1 = Math.max(...xs, x0 + 1), y1 = Math.max(...ls) * 1.05;
+  const X = v => L + (v - x0) / (x1 - x0) * (W - L - R), Y = v => T + (1 - v / y1) * (H - T - B);
+  const M = v => T + (1 - v) * (H - T - B);
+  const path = (pts, fx, fy) => pts.map((p, i) => `${i ? "L" : "M"}${fx(p).toFixed(1)},${fy(p).toFixed(1)}`).join("");
+  let g = "";
+  for (let i = 0; i <= 4; i++) {
+    const y = T + i * (H - T - B) / 4;
+    g += `<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="#222a35"/>`;
+    g += `<text x="${L-4}" y="${y+3}" text-anchor="end">${(y1*(1-i/4)).toFixed(2)}</text>`;
+    g += `<text x="${W-R+4}" y="${y+3}">${(1-i/4).toFixed(2)}</text>`;
+  }
+  g += `<text x="${L}" y="${H-6}">step ${x0}</text><text x="${W-R}" y="${H-6}" text-anchor="end">step ${x1}</text>`;
+  g += `<path d="${path(tr, p => X(p[0]), p => Y(p[1]))}" fill="none" stroke="#4f8fdc" stroke-width="1.6"/>`;
+  g += `<path d="${path(va, p => X(p[0]), p => Y(p[1]))}" fill="none" stroke="#e0a33a" stroke-width="1.8"/>`;
+  g += `<path d="${path(va, p => X(p[0]), p => M(p[2]))}" fill="none" stroke="#3fb27f" stroke-width="1.8"/>`;
+  for (const p of va) g += `<circle cx="${X(p[0])}" cy="${M(p[2])}" r="2.5" fill="#3fb27f"/>`;
+  svg.innerHTML = g;
+}
+
+async function refresh() {
+  try {
+    const r = await (await fetch("/api/state", { cache: "no-store" })).json();
+    const s = r.state || {};
+    $("sha").textContent = s.evidence_sha || "—";
+    const ph = $("phase"); ph.textContent = s.phase || "—"; ph.className = "phase " + (s.phase || "");
+    $("smit").textContent = (s.utc || "") + (r.err ? " · probe error" : "");
+    $("gpus").innerHTML = (s.gpus || []).map(g => {
+      const m = g.mem_total ? 100 * g.mem_used / g.mem_total : 0;
+      return `<div class="gpu"><div class="row"><span>GPU ${g.index} · ${g.name}</span>
+        <span>${g.power ?? "?"} W · ${g.temp ?? "?"}°C</span></div>
+        <div class="row"><span>util</span><span>${g.util ?? "?"} %</span></div>
+        <div class="bar u"><i style="width:${g.util || 0}%"></i></div>
+        <div class="row"><span>memory</span><span>${Math.round(g.mem_used || 0)} / ${Math.round(g.mem_total || 0)} MiB</span></div>
+        <div class="bar m"><i style="width:${m}%"></i></div></div>`;
+    }).join("") || `<div class="muted">${r.local ? "rehearsal: no GPU on this Mac" : "no nvidia-smi data"}</div>`;
+    const c = s.curve || {}, last = c.last || {};
+    $("lastt").textContent = last.step ? `epoch ${last.epoch} · step ${last.step} · loss ${(+last.train_loss).toFixed(3)}` : "";
+    chart(c);
+    $("eval").innerHTML = (s.eval || []).map(e => {
+      const pct = e.total ? 100 * e.done / e.total : 0;
+      const ups = Object.entries(e.upstreams).map(([u, n]) => `${u}: ${n}`).join(" · ");
+      return `<div class="ev"><div class="row" style="display:flex;justify-content:space-between">
+        <span>${e.label}</span><span class="big">${e.done}${e.total ? " / " + e.total : ""}</span></div>
+        ${e.total ? `<div class="bar u"><i style="width:${pct}%"></i></div>` : ""}
+        <div>errors <b class="${e.errors ? "err1" : "err0"}">${e.errors}</b></div>
+        <div class="muted">${ups}</div></div>`;
+    }).join("") || `<div class="muted">no predictions yet (phase eval)</div>`;
+  } catch (e) { $("smit").textContent = "dashboard error"; }
+  const img = $("p1img");
+  const probe = new Image();
+  probe.onload = () => { img.src = probe.src; img.hidden = false; $("p1ph").hidden = true; $("p1t").textContent = "captured " + new Date().toISOString().slice(11, 19); };
+  probe.src = "/pane1.png?t=" + Date.now();
+}
+setInterval(refresh, 2000); refresh();
+</script>
+</body>
+</html>

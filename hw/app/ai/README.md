@@ -19,6 +19,8 @@
 
 ## ลำดับบนเครื่องที่เช่า
 
+> **ใช้ Modal แทน Vast.ai** (ผู้สอนยืนยันว่าผู้ให้บริการใดก็ได้ ขอให้เป็น multi-GPU): ดูขั้นตอนและสิ่งที่ต่างจาก spec ใน [modal_box/README.md](modal_box/README.md) · คำสั่งด้านล่างใช้เหมือนเดิม แค่สั่งผ่าน `box.py`
+
 - `~/hw/results` คือโฟลเดอร์ที่ recorder เฝ้าดู (`--watch`) ไฟล์ผลทุกไฟล์จึงต้องเขียนลงที่นี่**ขณะรัน**
 - `best.pt` ต้องอยู่ที่ `~/hw/results/train/weights/` (K5)
 - key อยู่ใน `~/hw/secrets/` ซึ่งอยู่นอก results จึงไม่ถูก hash และไม่ถูก commit

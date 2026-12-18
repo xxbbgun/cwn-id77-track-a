@@ -1,4 +1,4 @@
-// build-stamp data: STUDENT_TAG · AI_MODE · short commit · server UTC time (+ Vast.ai instance id in GPU mode)
+// build-stamp data: STUDENT_TAG · AI_MODE · short commit · server UTC time (+ GPU box instance id in GPU mode: Modal sandbox id)
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
@@ -26,6 +26,6 @@ export function stamp() {
     aiMode: process.env.AI_MODE || "mock",
     commit: readCommit(),
     utc: new Date().toISOString(),
-    instanceId: process.env.AI_MODE === "gpu" ? process.env.VAST_INSTANCE_ID || "" : "",
+    instanceId: process.env.AI_MODE === "gpu" ? process.env.GPU_INSTANCE_ID || process.env.VAST_INSTANCE_ID || "" : "",
   };
 }

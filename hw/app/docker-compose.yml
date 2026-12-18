@@ -62,10 +62,11 @@ services:
       STUDENT_TAG: ${STUDENT_TAG:-hw-77a-x7du74}
       SESSION_SECRET: ${SESSION_SECRET:-dev-only-session-secret}
       DISPATCH_CONCURRENCY: ${DISPATCH_CONCURRENCY:-4}
+      GPU_INSTANCE_ID: ${GPU_INSTANCE_ID:-}
       VAST_INSTANCE_ID: ${VAST_INSTANCE_ID:-}
       GIT_DIR_MOUNT: /repo-git
     volumes:
       - ../../.git:/repo-git:ro    # build-stamp reads the short commit of this checkout
     extra_hosts:
-      - "host.docker.internal:host-gateway"   # GPU mode: SSH tunnel on the host
+      - "host.docker.internal:host-gateway"   # GPU mode via a host-side tunnel (Modal uses an https URL instead)
     restart: unless-stopped

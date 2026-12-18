@@ -3,7 +3,7 @@
 #   bash hw/app/ai/serve/run_local.sh              # baseline yolo11s (COCO car/bus/truck) on mps, port 8199
 #   MODEL=trained WEIGHTS=.rehearsal/results/weights/best.pt bash hw/app/ai/serve/run_local.sh
 # Then in hw/app/.env set AI_BASE_URL=http://host.docker.internal:8199 and run: docker compose up -d web
-# (This bypasses NGINX: demo only. Grading uses mock mode; phase C uses NGINX on Vast.ai.)
+# (This bypasses NGINX: demo only. Grading uses mock mode; phase C uses NGINX on the Modal GPU box.)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
 export MODEL="${MODEL:-baseline}" DEVICE="${DEVICE:-mps}" PORT="${PORT:-8199}" AI_API_KEY="${AI_API_KEY:-mock-dev-key}"

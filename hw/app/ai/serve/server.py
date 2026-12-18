@@ -8,7 +8,7 @@ Environment
   WEIGHTS         path to best.pt (trained)    default ~/hw/results/train/weights/best.pt
   TRAIN_CONFIG    train-config.json with conf_threshold / image_size / agnostic_nms
   CONF_THRESHOLD  overrides train-config       IMGSZ overrides train-config
-  DEVICE          0 | mps | cpu                (set CUDA_VISIBLE_DEVICES per GPU group on Vast)
+  DEVICE          0 | mps | cpu                (set CUDA_VISIBLE_DEVICES per GPU group on the GPU box)
   MAX_BATCH       micro-batch size (1 = one image at a time, config c1)   BATCH_WAIT_MS default 5
   AI_API_KEY      expected "Authorization: Bearer <key>" (NGINX checks it first; empty = no check here)
 

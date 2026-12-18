@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 
-// STUDENT_TAG · AI_MODE · short commit · server UTC time (ticking) · Vast.ai instance id in GPU mode
+// STUDENT_TAG · AI_MODE · short commit · server UTC time (ticking) · GPU box instance id in GPU mode (Modal sandbox id)
 export default function BuildStamp() {
   const [s, setS] = useState(null);
   const [now, setNow] = useState(null);
@@ -24,7 +24,7 @@ export default function BuildStamp() {
   return (
     <div className="build-stamp" data-testid="build-stamp">
       RoadCount · tag={s?.tag ?? "…"} · AI_MODE={s?.aiMode ?? "…"} · commit={s?.commit ?? "…"} · {utc}
-      {s?.instanceId ? ` · vast_instance=${s.instanceId}` : ""}
+      {s?.instanceId ? ` · instance=${s.instanceId}` : ""}
     </div>
   );
 }
