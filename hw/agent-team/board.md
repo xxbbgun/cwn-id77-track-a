@@ -17,7 +17,7 @@
 | B11 | eval ผ่าน NGINX, loadgen c1/c2/c3, failover และ summary.json | yolo | ✅ done | claude-code | – | 09:12:54 | 10:39:50 | 1 | 73,562 |
 | B12 | รวมระบบ, smoke test และ Playwright 61 TC พร้อม GIF + TEST-REPORT | review | ✅ done | claude-code | codex1 · 2 rounds · **APPROVED** | 09:10:34 | 13:19:21 | 16 | 580,840 |
 
-Total: worker 1,439,990 tokens + reviewer 100,452 tokens · ledger `ledger.jsonl` 484 lines
+Total: worker 1,439,990 tokens + reviewer 126,576 tokens · ledger `ledger.jsonl` 486 lines
 
 ## Reviews by another vendor (Codex CLI · OpenAI)
 
@@ -29,3 +29,5 @@ Total: worker 1,439,990 tokens + reviewer 100,452 tokens · ledger `ledger.jsonl
 | B06 | 2 | CHANGES_REQUESTED | 15,552 | [B06-r2.md](reviews/B06-r2.md) |
 | B12 | 2 | APPROVED | 14,970 | [B12-r2.md](reviews/B12-r2.md) |
 | B06 | 3 | CHANGES_REQUESTED | 15,709 | [B06-r3.md](reviews/B06-r3.md) |
+| D3 | 1 | CHANGES_REQUESTED | 15,022 | [D3-r1.md](reviews/D3-r1.md) |
+| D3 | 2 | APPROVED | 11,102 | [D3-r2.md](reviews/D3-r2.md) |

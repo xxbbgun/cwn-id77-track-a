@@ -53,7 +53,7 @@
           "account": "codex1",
           "cli": "codex",
           "vendor": "openai",
-          "model": "codex-default",
+          "model": "gpt-6-luna",
           "tokens": 10151,
           "verdict": "APPROVED",
           "file": "agent-team/reviews/B04-r1.md"
@@ -88,7 +88,7 @@
           "account": "codex1",
           "cli": "codex",
           "vendor": "openai",
-          "model": "codex-default",
+          "model": "gpt-6-luna",
           "tokens": 18767,
           "verdict": "CHANGES_REQUESTED",
           "file": "agent-team/reviews/B06-r1.md"
@@ -98,7 +98,7 @@
           "account": "codex1",
           "cli": "codex",
           "vendor": "openai",
-          "model": "codex-default",
+          "model": "gpt-6-luna",
           "tokens": 15552,
           "verdict": "CHANGES_REQUESTED",
           "file": "agent-team/reviews/B06-r2.md"
@@ -108,7 +108,7 @@
           "account": "codex1",
           "cli": "codex",
           "vendor": "openai",
-          "model": "codex-default",
+          "model": "gpt-6-luna",
           "tokens": 15709,
           "verdict": "CHANGES_REQUESTED",
           "file": "agent-team/reviews/B06-r3.md"
@@ -187,7 +187,7 @@
           "account": "codex1",
           "cli": "codex",
           "vendor": "openai",
-          "model": "codex-default",
+          "model": "gpt-6-luna",
           "tokens": 25303,
           "verdict": "CHANGES_REQUESTED",
           "file": "agent-team/reviews/B12-r1.md"
@@ -197,7 +197,7 @@
           "account": "codex1",
           "cli": "codex",
           "vendor": "openai",
-          "model": "codex-default",
+          "model": "gpt-6-luna",
           "tokens": 14970,
           "verdict": "APPROVED",
           "file": "agent-team/reviews/B12-r2.md"
