@@ -37,11 +37,11 @@ import modal
 
 TAG = "hw-77a-x7du74"
 NONCE = "x7du74bgz3m6"  # not secret (also in submission.json)
-APP_NAME = TAG
+APP_NAME = os.environ.get("MODAL_APP", TAG)   # smoke tests use another name, e.g. hw-77a-smoke
 SECRET_NAME = os.environ.get("MODAL_SECRET", "hw77a")
 GPU = os.environ.get("MODAL_GPU", "L40S:2")
 TIMEOUT_H = float(os.environ.get("MODAL_TIMEOUT_H", "8"))
-ID_FILE = os.path.expanduser("~/.hw77a_sandbox")
+ID_FILE = os.path.expanduser("~/.hw77a_sandbox" + ("" if APP_NAME == TAG else "_" + APP_NAME))
 HERE = os.path.dirname(os.path.abspath(__file__))
 WORKDIR = "/root/repo/hw/app/ai"
 ENV = {"NONCE": NONCE, "HOME": "/root", "PYTHONUNBUFFERED": "1"}
@@ -75,7 +75,7 @@ def sandbox() -> modal.Sandbox:
 
 def run(sb: modal.Sandbox, cmd: str, stream: bool = True, check: bool = True, timeout: int | None = None,
         env: dict | None = None) -> tuple[int, str]:
-    p = sb.exec("bash", "-c", f"mkdir -p {WORKDIR} 2>/dev/null; cd {WORKDIR} 2>/dev/null || cd ~; {cmd}",
+    p = sb.exec("bash", "-c", f"cd {WORKDIR} 2>/dev/null || cd ~; {cmd}",
                 env={**ENV, **(env or {})}, timeout=timeout,
                 secrets=[modal.Secret.from_name(SECRET_NAME)])
     out = []
@@ -100,7 +100,7 @@ def cmd_up(_):
     app = modal.App.lookup(APP_NAME, create_if_missing=True)
     print(f"creating sandbox gpu={GPU} timeout={TIMEOUT_H}h …", flush=True)
     sb = modal.Sandbox.create(
-        "sleep", "infinity", app=app, name=TAG, tags={"label": TAG}, image=image,
+        "sleep", "infinity", app=app, tags={"label": TAG if APP_NAME == TAG else APP_NAME}, image=image,
         gpu=GPU, cpu=16, memory=65536, timeout=int(TIMEOUT_H * 3600),
         secrets=[modal.Secret.from_name(SECRET_NAME)], encrypted_ports=[8080], env=ENV,
     )
@@ -146,8 +146,18 @@ def cmd_phase(a):
     run(sandbox(), f"echo {a[0]} > /root/hw/PHASE && echo phase=$(cat /root/hw/PHASE) at $(date -u +%FT%TZ)")
 
 
+def remote_path(p: str) -> str:
+    """~/x or a path the local shell already expanded to $HOME/x (zsh does) -> /root/x on the box."""
+    home = os.path.expanduser("~")
+    if p == "~" or p.startswith("~/"):
+        return "/root" + p[1:]
+    if p == home or p.startswith(home + "/"):
+        return "/root" + p[len(home):]
+    return p
+
+
 def put_bytes(sb: modal.Sandbox, data: bytes, remote: str) -> None:
-    remote = remote.replace("~", "/root", 1) if remote.startswith("~") else remote
+    remote = remote_path(remote)
     tmp = f"{remote}.part"
     p = sb.exec("bash", "-c", f"mkdir -p \"$(dirname {shlex.quote(remote)})\" && cat > {shlex.quote(tmp)} "
                               f"&& mv {shlex.quote(tmp)} {shlex.quote(remote)}", text=False)
@@ -165,13 +175,13 @@ def cmd_put(a):
         die("put <local> <remote>")
     data = open(a[0], "rb").read()
     put_bytes(sandbox(), data, a[1])
-    print(f"put {a[0]} -> {a[1]} ({len(data)} bytes)")
+    print(f"put {a[0]} -> {remote_path(a[1])} ({len(data)} bytes)")
 
 
 def cmd_get(a):
     if len(a) != 2:
         die("get <remote_dir> <local_dir>")
-    remote = a[0].replace("~", "/root", 1) if a[0].startswith("~") else a[0]
+    remote = remote_path(a[0])
     parent, base = os.path.dirname(remote.rstrip("/")), os.path.basename(remote.rstrip("/"))
     p = sandbox().exec("tar", "-C", parent, "-cf", "-", base, text=False)
     buf = io.BytesIO()
@@ -236,7 +246,7 @@ def cmd_down(a):
     app = modal.App.lookup(APP_NAME, create_if_missing=True)
     running = [s.object_id for s in modal.Sandbox.list(app_id=app.app_id)]
     apps = subprocess.run(["modal", "app", "list"], capture_output=True, text=True).stdout
-    lines = [f"{utc()} modal sandbox list after terminate", f"terminated: {sid} (label {TAG})",
+    lines = [f"{utc()} modal sandbox list after terminate", f"terminated: {sid} (label {TAG if APP_NAME == TAG else APP_NAME})",
              f"running sandboxes in app {APP_NAME}: {len(running)}"] + [f"  {s}" for s in running]
     lines += ["", "$ modal app list", apps.rstrip()]
     with open(a[0], "w") as f:
