@@ -1,0 +1,17 @@
+{
+  "name": "roadcount-web",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev -p 3430",
+    "build": "next build",
+    "start": "next start -p 3430",
+    "test": "node --test lib/rules.test.mjs"
+  },
+  "dependencies": {
+    "next": "15.5.31",
+    "pg": "8.23.1",
+    "react": "19.1.10",
+    "react-dom": "19.1.10"
+  }
+}

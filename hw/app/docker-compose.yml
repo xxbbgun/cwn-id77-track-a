@@ -1,0 +1,71 @@
+# RoadCount · mock mode (AI_MODE=mock)
+#   cd hw/app && cp .env.example .env && docker compose up -d --build
+#   curl http://127.0.0.1:3430/api/health   -> {"status":"ok"}
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: roadcount
+      POSTGRES_PASSWORD: roadcount
+      POSTGRES_DB: roadcount
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U roadcount -d roadcount"]
+      interval: 2s
+      timeout: 3s
+      retries: 60
+    restart: unless-stopped
+
+  mock-ai-0:
+    build: ./mock-ai
+    environment:
+      PORT: "8101"
+      AI_API_KEY: ${AI_API_KEY:-mock-dev-key}
+      MOCK_DELAY_MS: ${MOCK_DELAY_MS:-200}
+    restart: unless-stopped
+
+  mock-ai-1:
+    build: ./mock-ai
+    environment:
+      PORT: "8201"
+      AI_API_KEY: ${AI_API_KEY:-mock-dev-key}
+      MOCK_DELAY_MS: ${MOCK_DELAY_MS:-200}
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:1.27-alpine
+    depends_on: [mock-ai-0, mock-ai-1]
+    environment:
+      STUDENT_TAG: ${STUDENT_TAG:-hw-77a-x7du74}
+      AI_API_KEY: ${AI_API_KEY:-mock-dev-key}   # mock key only; checked by NGINX
+    volumes:
+      - ./nginx/templates:/etc/nginx/templates:ro   # envsubst fills ${STUDENT_TAG} only
+      - ./logs:/var/log/hw
+    restart: unless-stopped
+
+  web:
+    build: ./web
+    depends_on:
+      db:
+        condition: service_healthy
+      nginx:
+        condition: service_started
+    ports:
+      - "3430:3430"
+    environment:
+      DATABASE_URL: postgresql://roadcount:roadcount@db:5432/roadcount
+      AI_MODE: ${AI_MODE:-mock}
+      AI_BASE_URL: ${AI_BASE_URL:-http://nginx:8080}
+      AI_API_KEY: ${AI_API_KEY:-mock-dev-key}
+      ENABLE_TEST_API: ${ENABLE_TEST_API:-1}
+      TEST_KEY: ${TEST_KEY:-hw-test-key}
+      BUG_MODE: ${BUG_MODE:-0}
+      STUDENT_TAG: ${STUDENT_TAG:-hw-77a-x7du74}
+      SESSION_SECRET: ${SESSION_SECRET:-dev-only-session-secret}
+      DISPATCH_CONCURRENCY: ${DISPATCH_CONCURRENCY:-4}
+      VAST_INSTANCE_ID: ${VAST_INSTANCE_ID:-}
+      GIT_DIR_MOUNT: /repo-git
+    volumes:
+      - ../../.git:/repo-git:ro    # build-stamp reads the short commit of this checkout
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # GPU mode: SSH tunnel on the host
+    restart: unless-stopped

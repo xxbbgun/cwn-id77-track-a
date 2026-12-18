@@ -1,0 +1,11 @@
+# Local GPU-mode demo on a Mac (not for grading): the web calls the real YOLO model server
+# started by hw/app/ai/serve/run_local.sh on port 8199 instead of mock-ai, so real photos get
+# real boxes. .env stays in mock mode; this file only overrides the web service.
+#   docker compose -f docker-compose.yml -f docker-compose.gpu-demo.yml up -d web   # demo
+#   docker compose up -d web                                                        # back to mock
+# The model server reads AI_API_KEY from the same .env, so the Bearer key matches.
+services:
+  web:
+    environment:
+      AI_MODE: gpu
+      AI_BASE_URL: http://host.docker.internal:8199

@@ -1,0 +1,44 @@
+# Secrets — never commit (หัก 10 คะแนน)
+.env
+.env.*
+!.env.example
+*storage-state*.json
+*storage_state*.json
+*.pem
+*.key
+vast_api_key
+
+# Hidden eval inputs (commit only hw/results/quality/manifest.csv)
+hidden_eval/
+
+# Data and weights (weights go to the GitHub Release hw-final)
+data/
+datasets/
+# dataset images exported at the repo root
+/images/
+runs/
+*.pt
+*.pth
+*.safetensors
+
+# Build / deps
+.venv/
+node_modules/
+.next/
+__pycache__/
+*.pyc
+.DS_Store
+
+# Runtime logs of mock mode
+hw/app/logs/*.log
+
+# Generated test fixtures (rebuild with hw/test/fixtures/make_fixtures.py)
+hw/test/fixtures/out/
+
+# Local rehearsal output (hw/app/ai/rehearse.sh)
+.rehearsal/
+
+# Playwright run output (GIFs are copied to hw/evidence/gif/)
+hw/test/e2e/test-results/
+hw/test/e2e/playwright-report/
+hw/test/e2e/.tmp/
