@@ -1,0 +1,24 @@
+{
+  "provider": "modal",
+  "captured_utc": "2026-12-18T17:49:22Z",
+  "sandbox_id": "sb-f57w21tLJ1DHP53TXc9uu3",
+  "app_name": "hw-77a-x7du74",
+  "label": "hw-77a-x7du74",
+  "tags": {
+    "label": "hw-77a-x7du74"
+  },
+  "gpu_spec": "L40S:2",
+  "cpu": 16,
+  "memory_mb": 65536,
+  "timeout_s": 28800,
+  "image": "pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime",
+  "dashboard_url": "https://modal.com/id/sb-f57w21tLJ1DHP53TXc9uu3",
+  "status": "running",
+  "nvidia_smi": [
+    "GPU 0: NVIDIA L40S (UUID: GPU-4db045aa-ce27-2970-08af-75883f33ac59)",
+    "GPU 1: NVIDIA L40S (UUID: GPU-e4e68d99-4440-8fea-1ed9-e36694463cd9)",
+    "0, GPU-4db045aa-ce27-2970-08af-75883f33ac59, NVIDIA L40S, 46068 MiB, 620.70.10",
+    "1, GPU-e4e68d99-4440-8fea-1ed9-e36694463cd9, NVIDIA L40S, 46068 MiB, 620.70.10"
+  ],
+  "secrets": "Modal secret 'hw77a' (values not recorded)"
+}
