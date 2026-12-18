@@ -30,3 +30,7 @@ docker compose up -d --build
 - ผลการเทรน คุณภาพ และ Serving: [hw/results/](hw/results/)
 - การทดสอบ: [hw/test/](hw/test/)
 - รายงานส่งมอบ: [hw/DELIVERY.md](hw/DELIVERY.md)
+
+## commit ที่ส่งตรวจ
+
+`hw_final_commit` ใน [submission.json](submission.json) คือ commit ที่มีงานทั้งหมด · tag `hw-final` อยู่ที่ commit ถัดไปซึ่งแก้เฉพาะ `submission.json` เพื่อบันทึกค่านี้ (commit บันทึกรหัสของตัวเองไม่ได้) · สร้างทั้งคู่ด้วย `bash hw/finalize.sh` บน `main`
