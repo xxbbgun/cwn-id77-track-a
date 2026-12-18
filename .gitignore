@@ -42,3 +42,8 @@ hw/test/fixtures/out/
 hw/test/e2e/test-results/
 hw/test/e2e/playwright-report/
 hw/test/e2e/.tmp/
+
+# Raw serving logs over 50 MB: commit only the .gz (spec: sha256 in heartbeat is of the uncompressed file)
+hw/results/serving/loadgen_raw.jsonl
+hw/results/serving/nginx_access.log
+hw/results/serving/nginx_error.log

@@ -11,13 +11,16 @@
   - **ผ่าน Test Case 61/61** ในโหมดจำลอง และมี GIF หลักฐานครบทุกข้อ
   - ชุดทดสอบจับบั๊กที่ฝังไว้ได้ **3/3** (BUG-HUNT)
   - Test Plan ผ่านการตรวจไขว้จาก CLI ค่ายอื่น (Codex · OpenAI)
-- **ส่วนโมเดลและบริการบน GPU ยังไม่ได้วัดตามโจทย์**
-  - ยังไม่ได้เทรนบนเครื่อง GPU ที่เช่าพร้อม recorder
-  - ยังไม่ได้วัดคุณภาพบนชุดวัดผลลับ ความจุ c1/c2/c3 และ failover บน GPU 2 ใบ
-  - ผลที่มีอยู่มาจากการซ้อมบน Mac เท่านั้น (ข้อ 4)
-- **ข้อสรุป: ยังส่งมอบไม่ได้ทั้งระบบ** (รายละเอียดข้อ 6)
-  - ส่งมอบได้เฉพาะส่วนเว็บโหมดจำลอง ซึ่งผ่าน Exit Criteria E1–E5 ครบ
-  - ส่วนโมเดลและ Serving ยังไม่มีผลวัดตาม NFR-01–NFR-05 และ NFR-10
+- **เทรนและเปิดบริการบน GPU 2 ใบจริงแล้ว** บน Modal sandbox `sb-f57w21tLJ1DHP53TXc9uu3` (2 × NVIDIA L40S) พร้อม recorder ตลอดช่วง (ข้อ 4 และ 7)
+  - เทรน YOLO11s 50.9 นาที (NFR-10 ผ่าน)
+  - **Serving ผ่านทุกข้อ**: c3 ผ่าน SLO ถึง N=256 (p95 121 ms · error 0 %) · failover ไม่มี error ในช่วง [40, 90) · `check_logs.py` = ALL OK
+  - เว็บโหมด GPU ส่งงานผ่าน NGINX ไปทั้ง 2 GPU ได้ครบ 10/10 ภาพ (GIF 3 ไฟล์)
+- **คุณภาพโมเดลยังต่ำกว่าเกณฑ์**: `status_agreement` บน validation 458 ภาพ = **69.9** (เกณฑ์ NFR-03 ≥ 75.0)
+  - ดีกว่า Baseline 52.2 อยู่ **+17.7 จุด** (NFR-04 ≥ 5.0 ผ่าน)
+  - ค่าบนชุดวัดผลลับคำนวณโดยผู้ตรวจจาก `predictions.jsonl` (ส่งครบ 200 ภาพ error 0)
+- **ข้อสรุป: ยังส่งมอบไม่ได้ทั้งระบบ** เพราะ NFR-03 (Must · US-23) ไม่ผ่านบน validation (รายละเอียดข้อ 6)
+  - ส่งมอบได้: เว็บ (Exit Criteria E1–E5 ครบ) และระบบ Serving บน GPU 2 ใบ (NFR-01 · 02 · 05 ผ่าน)
+  - ค่าเช่าทั้งหมดราว **$12.3** ([cost.md](results/cost.md))
 
 ## 2. ตาราง User Story → Requirement → Test Case → ผล
 
@@ -25,7 +28,7 @@
 - User Story → Requirement จาก REQUIREMENTS ข้อ 4
 - Requirement → Test Case จาก TEST-PLAN ข้อ 4.1–4.3
 - ผลจาก TEST-REPORT (รอบล่าสุด 2026-12-18 · 61/61 ผ่าน)
-- ⏳ = Requirement ที่ต้องวัดบน GPU และยังไม่มีผล
+- ผลบน GPU จาก [SERVING.md](results/serving/SERVING.md) · [summary.json](results/serving/summary.json) · [val_summary.json](results/train/val_summary.json) (รัน 2026-12-18 บน 2 × L40S)
 
 ครบทุกเรื่อง: Must 21 เรื่อง · Should 2 · Could 1
 
@@ -50,18 +53,18 @@
 | US-17 | Must | เข้าได้เฉพาะหน้าสถานะการทำงานของระบบ | FR-12 · BR-G12 | TC-TEL-1 · TC-TEL-2 · TC-G12-1 · TC-G12-2 · TC-G12-3 · TC-G12-4 · TC-G8-4 | ✅ 7/7 ผ่าน |
 | US-18 | Must | ให้ระบบปฏิเสธชุดปกติด้วย HTTP 429 + `Retry-After` เมื่องานปกติที่ค้างรวมกับชุดใหม่เกิน 200 ภาพ โดยไม่นับและไม่ปฏิเสธชุดด่วน | FR-03 · BR-G6 | TC-G1-1 · TC-G1-3 · TC-G2-3 · TC-G2-4 · TC-G3-3 · TC-G6-2 … (+3) | ✅ 9/9 ผ่าน |
 | US-19 | Should | ให้ภาพที่ประมวลผลล้มเหลวถูกลองใหม่อัตโนมัติ รวมไม่เกิน 3 ครั้ง แล้วขึ้น `ERROR` | FR-05 · BR-G5 | TC-G4-1 · TC-G5-1 · TC-RES-1 · TC-G5-2 | ✅ 4/4 ผ่าน |
-| US-20 | Must | ให้ระบบใช้ GPU 2 ใบช่วยกันรับงาน และใบหนึ่งล่มแล้วอีกใบยังรับงานต่อ | FR-16 · NFR-05 | TC-TEL-1 · TC-FO-1 | ✅ 2/2 ผ่าน (โหมดจำลอง) · ⏳ NFR-05 บน GPU 2 ใบรอวัด (`failover_timeline.json`) |
+| US-20 | Must | ให้ระบบใช้ GPU 2 ใบช่วยกันรับงาน และใบหนึ่งล่มแล้วอีกใบยังรับงานต่อ | FR-16 · NFR-05 | TC-TEL-1 · TC-FO-1 | ✅ 2/2 ผ่าน (โหมดจำลอง) · ✅ NFR-05 บน GPU 2 ใบ: error ช่วง [40, 90) = 0 ([failover_timeline.json](results/serving/failover_timeline.json) · `gpu-failover.gif`) |
 | US-21 | Must | ให้การส่งภาพไปเครื่องประมวลผลต้องตรวจ API key | FR-05 · NFR-08 | TC-G4-1 · TC-G5-1 · TC-RES-1 · TC-API-1 | ✅ 4/4 ผ่าน |
-| US-22 | Must | ได้ผลเร็ว: p95 ของเวลาตอบกลับ ≤ 500 ms และ error < 1% | NFR-01 · NFR-02 · NFR-07 | TC-PERF-1 | ✅ 1/1 ผ่าน · ⏳ NFR-01, NFR-02 รอวัดบน GPU |
-| US-23 | Must | ให้โมเดลตัดสินสถานะตรงเฉลย ≥ 75.0% และดีกว่าโมเดลตั้งต้น ≥ 5.0 จุด | FR-16 · NFR-03 · NFR-04 · NFR-10 | TC-TEL-1 · TC-FO-1 | ✅ 2/2 ผ่าน · ⏳ NFR-03, NFR-04, NFR-10 รอวัดบน GPU |
+| US-22 | Must | ได้ผลเร็ว: p95 ของเวลาตอบกลับ ≤ 500 ms และ error < 1% | NFR-01 · NFR-02 · NFR-07 | TC-PERF-1 | ✅ 1/1 ผ่าน · ✅ NFR-01, NFR-02 บน GPU: c3 ผ่านทุกขั้นถึง N=256 (p95 121 ms · error 0 %) |
+| US-23 | Must | ให้โมเดลตัดสินสถานะตรงเฉลย ≥ 75.0% และดีกว่าโมเดลตั้งต้น ≥ 5.0 จุด | FR-16 · NFR-03 · NFR-04 · NFR-10 | TC-TEL-1 · TC-FO-1 | ✅ 2/2 ผ่าน · ❌ NFR-03 บน validation 69.9 < 75.0 · ✅ NFR-04 +17.7 จุด · ✅ NFR-10 เทรน 50.9 นาที |
 | US-24 | Could | เห็นกรอบตรวจจับของรถแต่ละคันบนภาพในหน้าผล | FR-17 | TC-DET-1 · TC-MOCK-1 | ✅ 2/2 ผ่าน |
 
 **สรุป:**
 - ทุกเรื่องที่เป็น Must (21 เรื่อง) มี Test Case และ**ทุก Test Case ผ่าน**
-- เรื่องที่ยังมีส่วนรอวัดบน GPU:
-  - **US-20** failover บน GPU จริง
-  - **US-22** p95 ≤ 500 ms และ error < 1% บน GPU
-  - **US-23** ความแม่นของโมเดล ≥ 75.0 และดีกว่า Baseline ≥ 5.0 จุด
+- ผลบน GPU 2 ใบ:
+  - **US-20** failover บน GPU จริง ✅ ผ่าน
+  - **US-22** p95 ≤ 500 ms และ error < 1% บน GPU ✅ ผ่าน (c1 · c2 · c3)
+  - **US-23** ❌ ยังไม่ผ่านทั้งเรื่อง: ดีกว่า Baseline +17.7 จุดผ่าน แต่ `status_agreement` บน validation 69.9 ต่ำกว่าเกณฑ์ 75.0
 
 ## 3. ผลการทดสอบเว็บ (โหมดจำลอง)
 
@@ -73,44 +76,74 @@
 | สำรวจด้วย playwright-cli | Charter 5 ใบ · ข้อค้นพบ EX-1..EX-5 (แก้ 3 · บันทึกไว้ 2) | [EXPLORATION.md](test/EXPLORATION.md) |
 | ตรวจโค้ดบล็อก review | B04 · B12 APPROVED · B06 ESCALATED (ข้อจำกัด telemetry เมื่อ NGINX ตอบชื่อกลุ่ม `ai`) | [plan/REPORT.md](plan/REPORT.md) |
 
-## 4. ผล Serving และโมเดล
+## 4. ผล Serving และโมเดล (GPU 2 ใบ)
 
-**ยังไม่มีผลวัดตามโจทย์**
-- ยังไม่มี `results/serving/summary.json`, `results/quality/predictions.jsonl` และ `results/train/*`
-- สคริปต์ทั้งหมดพร้อมแล้วใน `hw/app/ai/` (train · eval/run_eval.py ผ่าน NGINX · serve/launch.sh + nginx_conf.py · loadgen · summarize · failover) และซ้อมบน Mac แล้ว
+รันจริงวันที่ 2026-12-18 เวลา 15:42–18:02 UTC บน Modal sandbox `sb-f57w21tLJ1DHP53TXc9uu3` (2 × NVIDIA L40S)
+- recorder (sha256 `954d3c36…4f3a`) push heartbeat ขึ้น `evidence-live` ตลอดช่วง: 794 บรรทัด ช่วง `setup` → `teardown`
+- `check_logs.py` บนเครื่อง = **ALL OK**:
+  - access log 830,840 คำขอ ทุกคำขอมีป้าย `hw-77a-x7du74`
+  - ไฟล์ผลทุกไฟล์กระจายไปทั้ง 2 กลุ่ม GPU
+  - พบหลักฐาน failover ใน error log
 
-| NFR | เกณฑ์ | ผลตอนนี้ |
-|---|---|---|
-| NFR-01 · NFR-02 | p95 ≤ 500 ms · error < 1% ต่อขั้นโหลด | ⏳ ยังไม่ได้วัด (ต้องใช้ `loadgen` บน GPU) |
-| NFR-03 | `status_agreement` บนชุดวัดผลลับ ≥ 75.0 | ⏳ ยังไม่ได้วัด · ผลซ้อมบน Mac (5 epoch · val 40 ภาพ) = 65.0 **ต่ำกว่าเกณฑ์** |
-| NFR-04 | ดีกว่า Baseline ≥ 5.0 จุด | ⏳ ยังไม่ได้วัดบนชุดลับ · ผลซ้อม 65.0 เทียบ Baseline 37.5 (+27.5) บน val 40 ภาพ |
-| NFR-05 | failover: error ช่วง [40, 90) = 0 | ⏳ GPU ยังไม่ได้วัด · โหมดจำลองผ่าน (TC-FO-1) |
-| NFR-10 | เทรน ≤ 60 นาทีบน GPU | ⏳ ยังไม่ได้เทรนจริง |
+| NFR | เกณฑ์ | ผล | หลักฐาน |
+|---|---|---|---|
+| NFR-01 · NFR-02 | p95 ≤ 500 ms · error < 1% ต่อขั้นโหลด | ✅ ความจุ c1 = **48** · c2 = **64** · c3 = **256** (ผ่านทุกขั้นของ protocol · p95 121 ms ที่ N=256) · error 0 % ทุกขั้น · c2 ÷ c1 = 1.33 · c3 ÷ c2 = 4.00 | [summary.json](results/serving/summary.json) · [SERVING.md](results/serving/SERVING.md) |
+| NFR-03 | `status_agreement` ≥ 75.0 | ❌ validation 458 ภาพ = **69.9** (320/458)<br>ชุดวัดผลลับ 200 ภาพส่งครบ error 0 โดยผู้ตรวจเป็นผู้คำนวณค่า | [COMPARE.md](results/train/COMPARE.md) · [val_summary.json](results/train/val_summary.json) · [predictions.jsonl](results/quality/predictions.jsonl) |
+| NFR-04 | ดีกว่า Baseline ≥ 5.0 จุด | ✅ validation 69.9 เทียบ Baseline (`yolo11s.pt` ไม่เทรน) 52.2 = **+17.7** | `val_predictions.jsonl` (คำนวณซ้ำด้วย `eval/score.py` ได้ตรง · `answer` ตรงกับ `raw` ทุกแถว) |
+| NFR-05 | failover: error ช่วง [40, 90) = 0 | ✅ N_f = 128 · หยุดกลุ่ม GPU 1 ที่ t0 + 30 s · error ทุกช่วง = 0 | [failover_timeline.json](results/serving/failover_timeline.json) · `evidence/gif/gpu-failover.gif` |
+| NFR-10 | เทรน ≤ 60 นาทีบน GPU | ✅ phase `train` 15:50:06–16:41:01 = **50.9 นาที** (เทรน 3,017 s · 389 epoch · GPU 0 ใบเดียวตามที่แทร็ก A กำหนด) | [train-config.json](results/train/train-config.json) · heartbeat |
 
-ผลซ้อมเป็นการทดสอบว่าสคริปต์ทำงานได้เท่านั้น ไม่ใช่ผลส่งมอบ
-- วัดบน validation 40 ภาพ ไม่ใช่ชุดวัดผลลับ
-- ไม่มี recorder และไม่มี heartbeat
+**โมเดล**
+- `best.pt` sha256 `4ba78327…9355`
+- val mAP50 0.782 (car 0.776 · bus 0.737 · truck 0.834)
+- `conf_threshold` = 0.40 เลือกจากค่าที่ให้ `status_agreement` สูงสุดบน validation เท่านั้น
+- WAPE บน validation: car 33.6 · bus 54.4 · truck 22.0 (Baseline: 51.7 · 205.4 · 72.7)
+
+**เว็บโหมด GPU** ([E2E.md](results/deploy/E2E.md)):
+- เว็บบนเครื่องเรา (`AI_MODE=gpu`) ส่ง 10 ภาพแรกของ ORDER ผ่าน tunnel ไป NGINX พร้อม API key
+- ได้สถานะครบ 10/10 และทุก `request_id` พบใน `nginx_access.log`
+- GIF:
+  - `gpu-e2e.gif`
+  - `gpu-load.gif`: ระหว่างโหลด c3 ทั้ง 2 กลุ่มรับงานเพิ่ม
+  - `gpu-failover.gif`: 8201/8202 ขึ้น `down` ขณะกลุ่ม GPU 0 ยังรับงาน
+  - ใน `gpu-failover.gif` แถว 8203/8204 ยังแสดง `up` เพราะหน้า telemetry นับเฉพาะคำขอที่เว็บส่งเอง และเว็บยังไม่ได้ส่งคำขอไปพอร์ตนั้นหลังหยุด (ข้อจำกัด B06)
 
 ## 5. สิ่งที่ยังไม่ผ่านหรือยังไม่ได้ทำ
 
 | # | เรื่อง | ผลกระทบ | ทางแก้ |
 |---|---|---|---|
-| 1 | เทรนและวัดผลบน GPU ที่เช่า (ระยะ M · C) พร้อม recorder | NFR-01–05 · NFR-10 ไม่มีผล · ไม่มี `best.pt` จากการเทรนจริง | เช่าเครื่อง GPU 2 ใบ แล้วรันตามลำดับใน `hw/app/ai/README.md` |
-| 2 | หลักฐานปิดงาน (`cost.md` · `evidence-live` · backcheck) | ระยะ E1 | ทำหลังลบเครื่อง |
-| 3 | B06: telemetry บันทึก upstream ที่ล้มไม่ได้ เมื่อ NGINX ตอบชื่อกลุ่ม `ai` | ช่วงสั้นหลังล้างสถิติ แถว upstream อาจหายได้ไม่เกินประมาณ 10 วินาที (ยังอยู่ในเกณฑ์ 30 วินาที) | เพิ่ม health check ต่อ upstream |
-| 4 | EX-3: แก้ผลรายการ `ERROR` เป็น `OK` ได้ · EX-5: ลองซ้ำทันทีไม่มี backoff | ไม่ขัดกติกาที่โจทย์กำหนด แต่ควรตกลงกับลูกค้า | ถามลูกค้า ([EXPLORATION.md](test/EXPLORATION.md)) |
-| 5 | TC-REAL-1 หลังแก้ตามผลตรวจ B12 ยังไม่ได้รันซ้ำกับโมเดลจริง | หลักฐานโหมด GPU ของเว็บ | รันพร้อมระยะ C |
+| 1 | **NFR-03: `status_agreement` 69.9 < 75.0** บน validation | US-23 (Must) ไม่ผ่าน | ภาพที่ผิดส่วนใหญ่ (`status_transitions` เฉลย→ทาย): เฉลย `OK` แต่ทาย `WARN` 69 ภาพ · เฉลย `WARN` แต่ทาย `OK` 35 ภาพ · เฉลย `ALERT` แต่ทาย `WARN` 18 ภาพ · สาเหตุหลักจากการดูภาพชุดลับ 10 ภาพ: ตรวจไม่พบรถเก๋งในฉากฝนตกของกล้อง KM 39+400 ทำให้ R2 ยกเป็น `WARN` · พบ overfitting หลัง epoch ราว 60 ([COMPARE.md](results/train/COMPARE.md)) · ลองเทรนที่ `imgsz` 960 · early stopping · augmentation แนวฝน · ปรับ conf แยกตามคลาส · เพิ่มภาพที่มีรถใหญ่ |
+| 2 | timelapse ขาดช่วงราว 6 นาที (15:58:40–16:04:31Z ราว 17 ภาพ) | K15 ช่วงนั้นไม่มีภาพทุก 20 วินาที | ดิสก์ของเครื่องเราเต็มทำให้ `capture.py` หยุด · เปิดใหม่ต่อเลขเดิม (เลขภาพต่อเนื่อง) · ช่วงนั้น heartbeat ยังครบ |
+| 3 | ช่อง 1 ของ dashboard ไม่ใช่ภาพหน้าเว็บ Modal | หน้า sandbox ของ Modal ใน Chromium แบบ headless ค้างที่ spinner / HTTP 503 | แสดงการ์ดข้อมูลจาก Modal API แทน (sandbox id · GPU · `nvidia-smi -L` · uptime) |
+| 4 | B06: telemetry บันทึก upstream ที่ล้มไม่ได้ เมื่อ NGINX ตอบชื่อกลุ่ม `ai` | ช่วงสั้นหลังล้างสถิติ แถว upstream อาจหายได้ไม่เกินประมาณ 10 วินาที (ยังอยู่ในเกณฑ์ 30 วินาที) | เพิ่ม health check ต่อ upstream |
+| 5 | EX-3: แก้ผลรายการ `ERROR` เป็น `OK` ได้ · EX-5: ลองซ้ำทันทีไม่มี backoff | ไม่ขัดกติกาที่โจทย์กำหนด แต่ควรตกลงกับลูกค้า | ถามลูกค้า ([EXPLORATION.md](test/EXPLORATION.md)) |
 
 ## 6. ข้อสรุปการส่งมอบ
 
 | ส่วน | เกณฑ์ | ผล | ส่งมอบ |
 |---|---|---|---|
 | เว็บโหมดจำลอง | Exit Criteria E1–E5 ใน [TEST-PLAN.md](test/TEST-PLAN.md) ข้อ 5 | ผ่านครบ ([TEST-REPORT.md](test/TEST-REPORT.md)) | ✅ **ได้** |
-| โมเดลและ Serving บน GPU | NFR-01–05 · NFR-10 (`summary.json` · `predictions.jsonl`) | ยังไม่มีผล (ผลซ้อมของ NFR-03 ต่ำกว่าเกณฑ์) | ❌ **ยังไม่ได้** |
-| **ทั้งระบบ** | ทุกส่วนต้องผ่าน | ส่วน GPU ยังไม่มีผล | ❌ **ยังส่งมอบไม่ได้** |
+| Serving บน GPU 2 ใบ | NFR-01 · NFR-02 · NFR-05 (`summary.json` · `failover_timeline.json`) | ผ่านครบ · `check_logs.py` ALL OK | ✅ **ได้** |
+| โมเดล | NFR-03 · NFR-04 · NFR-10 | NFR-04 และ NFR-10 ผ่าน · **NFR-03 ไม่ผ่าน** (69.9 < 75.0 บน validation) | ❌ **ยังไม่ได้** |
+| **ทั้งระบบ** | ทุกส่วนต้องผ่าน | ความแม่นของโมเดลต่ำกว่าเกณฑ์ | ❌ **ยังส่งมอบไม่ได้** |
 
-ส่วนเว็บยืนยันแล้วว่ากติกาทางธุรกิจทุกข้อทำงานถูกที่ค่าขอบ แต่ลูกค้าต้องการระบบนับรถจากภาพจริงด้วยโมเดลที่เทรน (US-22, US-23 เป็น Must) จึงยังส่งมอบทั้งระบบไม่ได้จนกว่าจะ:
-1. เทรนบน GPU และได้ `status_agreement` บนชุดวัดผลลับ ≥ 75.0
-2. วัดความจุให้ผ่าน SLO และ failover ไม่มี error ในช่วง [40, 90)
+ระบบทำงานครบตั้งแต่เว็บ → NGINX → GPU 2 ใบ และรับโหลดได้เกินกว่าที่ protocol วัด แต่ลูกค้าต้องการให้สถานะตรงเฉลย ≥ 75 % (US-23 เป็น Must) โมเดลตอนนี้ตรง 69.9 % บน validation จึงยังส่งมอบทั้งระบบไม่ได้
 
-เมื่อได้ผลเหล่านี้แล้วจะอัปเดตข้อ 4 และข้อ 6 ของไฟล์นี้
+ทางแก้: เทรนรอบใหม่ตามข้อ 5 รายการที่ 1 แล้ววัดซ้ำ
+- ใช้เครื่องมือชุดเดิมได้ทันที (`hw/app/ai/modal_box/`)
+- ค่าเช่าราว $5.25 ต่อชั่วโมง
+
+## 7. สิ่งที่ใช้แทนหลักฐานของ Vast.ai (ใช้ Modal)
+
+ผู้สอนยืนยันว่าเงื่อนไขคือ **multi-GPU และห้ามเทรนบนเครื่องตัวเอง** ส่วนผู้ให้บริการไม่จำเป็นต้องเป็น Vast.ai งานนี้จึงใช้ Modal Sandbox 1 ตัว (`L40S:2` · 16 CPU · 64 GiB) แทนเครื่องเช่า 1 เครื่อง ส่วนสคริปต์ใน `hw/app/ai/` ไม่ได้แก้เลย ([modal_box/README.md](app/ai/modal_box/README.md))
+
+| Spec (Vast.ai) | ที่ใช้แทน |
+|---|---|
+| instance id · label | sandbox id `sb-f57w21tLJ1DHP53TXc9uu3` ส่งให้ recorder ด้วย `--instance-id` (`instance_id_source` = `arg`) · label `hw-77a-x7du74` เป็น tag ของ sandbox และชื่อ app |
+| `vast_instance_start.json` / `_end.json` | `modal_instance_start.json` / `_end.json` (`box.py info` · ไม่มีค่าลับ) |
+| `vastai show instances` → `instances_empty.txt` | `Sandbox.list` · `modal app list` · `modal container list` หลังลบ (18:02:26Z หลัง heartbeat สุดท้าย 18:02:17Z) |
+| `vast_billing.csv` | `modal_billing.csv` จาก `modal billing report -r h --show-resources --csv` (รายชั่วโมงแยก resource) |
+| `vast_backcheck.mp4` | `modal_backcheck.mp4` (หน้า Usage/Billing และหน้า Apps ของ Modal ที่ไม่มีเครื่องทำงาน) |
+| SSH tunnel ไป `:8080` | tunnel แบบ https ของ Modal ไปที่ NGINX `:8080` · NGINX ยังตรวจ `Authorization: Bearer` ทุกคำขอ |
+| `/proc/driver/nvidia/gpus/*/information` | ไม่มีใน Modal (gVisor) · recorder บันทึกเป็นค่าว่าง (`proc_gpu_information_sha256` = `{}`) โดยไม่แก้ recorder · GPU uuid 2 ค่ามาจาก `nvidia-smi` คงที่ตลอดทุกบรรทัด |
+| ค่า disk ใน cost | Modal ไม่คิดค่า disk แยก แต่คิด CPU และหน่วยความจำแทน ([cost.md](results/cost.md)) |

@@ -1,0 +1,25 @@
+{
+  "dataset": "Francesco/vehicles-q0x2v",
+  "classes": {
+    "0": "car",
+    "1": "bus",
+    "2": "truck"
+  },
+  "raw_to_class": {
+    "1": "bus",
+    "2": "truck",
+    "3": "bus",
+    "4": "bus",
+    "5": "car",
+    "6": "truck",
+    "7": "bus",
+    "8": "truck",
+    "9": "truck",
+    "10": "truck",
+    "11": "truck",
+    "12": "truck"
+  },
+  "dropped_raw_categories": [
+    0
+  ]
+}

@@ -83,10 +83,18 @@ def modal_pane_loop():
         while True:
             try:
                 page.goto(url, wait_until="networkidle", timeout=45000)
-                page.wait_for_timeout(1500)
-                page.evaluate(BLUR_JS)
-                page.screenshot(path=PANE1 + ".tmp.png")
-                os.replace(PANE1 + ".tmp.png", PANE1)
+                page.wait_for_timeout(4000)
+                for _ in range(20):          # the Modal page renders client-side behind a spinner
+                    if page.locator("text=/GPU|L40S|Running|running/").count() > 0:
+                        break
+                    page.wait_for_timeout(1000)
+                body = page.inner_text("body")
+                if box.sandbox().object_id not in body and "L40S" not in body:
+                    print("pane 1: Modal page not rendered (spinner or 503); keeping the info card", flush=True)
+                else:
+                    page.evaluate(BLUR_JS)
+                    page.screenshot(path=PANE1 + ".tmp.png")
+                    os.replace(PANE1 + ".tmp.png", PANE1)
             except Exception as e:  # noqa: BLE001
                 print(f"pane 1 capture failed: {e}", flush=True)
             time.sleep(30)
@@ -109,6 +117,14 @@ class H(http.server.BaseHTTPRequestHandler):
                 body = json.dumps({"state": json.loads(state["json"]), "err": state["err"],
                                    "local": bool(LOCAL)}).encode()
             self.send(200, "application/json", body)
+        elif self.path.startswith("/api/box"):
+            info = {}
+            try:
+                info = json.load(open(os.path.expanduser("~/.hw77a/modal_instance_start.json")))
+            except (OSError, ValueError):
+                pass
+            keep = ("provider", "sandbox_id", "label", "gpu_spec", "captured_utc", "status", "nvidia_smi")
+            self.send(200, "application/json", json.dumps({k: info.get(k) for k in keep}).encode())
         elif self.path.startswith("/pane1.png"):
             if os.path.exists(PANE1):
                 self.send(200, "image/png", open(PANE1, "rb").read())

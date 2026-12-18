@@ -1,0 +1,133 @@
+{
+  "tag": "hw-77a-x7du74",
+  "evaluated_utc": "2026-12-18T16:42:20.841Z",
+  "n_val": 458,
+  "imgsz": 640,
+  "conf_threshold": 0.4,
+  "agnostic_nms": false,
+  "conf_selected_by": "max status_agreement of trained on validation (tie: lower mean WAPE)",
+  "note": "in-process selection run; official val_predictions.jsonl comes from run_eval.py via NGINX",
+  "baseline": {
+    "n": 458,
+    "status_matches": 239,
+    "status_agreement": 52.2,
+    "wape_car": 51.7,
+    "wape_bus": 205.4,
+    "wape_truck": 72.7,
+    "status_transitions": {
+      "ALERT->OK": 43,
+      "ALERT->WARN": 13,
+      "OK->OK": 165,
+      "OK->WARN": 23,
+      "WARN->OK": 140,
+      "WARN->WARN": 74
+    }
+  },
+  "trained": {
+    "n": 458,
+    "status_matches": 320,
+    "status_agreement": 69.9,
+    "wape_car": 33.6,
+    "wape_bus": 54.4,
+    "wape_truck": 22.0,
+    "status_transitions": {
+      "ALERT->ALERT": 35,
+      "ALERT->OK": 3,
+      "ALERT->WARN": 18,
+      "OK->ALERT": 3,
+      "OK->OK": 116,
+      "OK->WARN": 69,
+      "WARN->ALERT": 10,
+      "WARN->OK": 35,
+      "WARN->WARN": 169
+    }
+  },
+  "delta_status_agreement": 17.7,
+  "conf_sweep_trained": [
+    {
+      "conf": 0.1,
+      "status_agreement": 62.9,
+      "mean_wape": 44.5
+    },
+    {
+      "conf": 0.15,
+      "status_agreement": 65.5,
+      "mean_wape": 41.0
+    },
+    {
+      "conf": 0.2,
+      "status_agreement": 66.8,
+      "mean_wape": 39.4
+    },
+    {
+      "conf": 0.25,
+      "status_agreement": 66.6,
+      "mean_wape": 38.0
+    },
+    {
+      "conf": 0.3,
+      "status_agreement": 67.0,
+      "mean_wape": 37.3
+    },
+    {
+      "conf": 0.35,
+      "status_agreement": 69.0,
+      "mean_wape": 36.9
+    },
+    {
+      "conf": 0.4,
+      "status_agreement": 69.9,
+      "mean_wape": 36.7
+    },
+    {
+      "conf": 0.45,
+      "status_agreement": 69.2,
+      "mean_wape": 36.1
+    },
+    {
+      "conf": 0.5,
+      "status_agreement": 67.5,
+      "mean_wape": 37.2
+    },
+    {
+      "conf": 0.55,
+      "status_agreement": 67.7,
+      "mean_wape": 37.8
+    },
+    {
+      "conf": 0.6,
+      "status_agreement": 64.6,
+      "mean_wape": 39.3
+    },
+    {
+      "conf": 0.65,
+      "status_agreement": 62.7,
+      "mean_wape": 43.0
+    },
+    {
+      "conf": 0.7,
+      "status_agreement": 60.0,
+      "mean_wape": 47.7
+    },
+    {
+      "conf": 0.75,
+      "status_agreement": 59.4,
+      "mean_wape": 53.9
+    },
+    {
+      "conf": 0.8,
+      "status_agreement": 56.3,
+      "mean_wape": 61.4
+    },
+    {
+      "conf": 0.85,
+      "status_agreement": 57.2,
+      "mean_wape": 72.8
+    },
+    {
+      "conf": 0.9,
+      "status_agreement": 48.0,
+      "mean_wape": 96.4
+    }
+  ]
+}

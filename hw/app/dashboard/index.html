@@ -46,7 +46,7 @@
 </header>
 <main>
   <section id="pane1"><h2><span>Modal · sandbox (2× GPU)</span><span id="p1t" class="muted"></span></h2>
-    <div class="ph" id="p1ph">waiting for capture…</div><img id="p1img" alt="" hidden></section>
+    <div class="ph" id="p1ph"><div id="boxcard" style="text-align:left;line-height:1.9;font-size:15px;color:#d8dee9"></div></div><img id="p1img" alt="" hidden></section>
   <section><h2><span>nvidia-smi</span><span id="smit" class="muted"></span></h2><div id="gpus"></div></section>
   <section><h2><span>train loss · val loss · val mAP50</span><span id="lastt" class="muted"></span></h2>
     <div class="legend"><span><i style="background:#4f8fdc"></i>train_loss</span>
@@ -123,6 +123,20 @@ async function refresh() {
   probe.onload = () => { img.src = probe.src; img.hidden = false; $("p1ph").hidden = true; $("p1t").textContent = "captured " + new Date().toISOString().slice(11, 19); };
   probe.src = "/pane1.png?t=" + Date.now();
 }
+let BOX = null;
+fetch("/api/box").then(r => r.json()).then(b => { BOX = b; });
+function boxcard() {
+  if (!BOX || !BOX.sandbox_id) return;
+  const up = Math.max(0, (Date.now() - Date.parse(BOX.captured_utc)) / 1000);
+  const h = Math.floor(up / 3600), m = Math.floor(up % 3600 / 60), s = Math.floor(up % 60);
+  $("boxcard").innerHTML = `<div style="color:#8b98ab">Modal API · page capture unavailable</div>
+    <div>provider <b>${BOX.provider}</b> · label <b>${BOX.label}</b></div>
+    <div>sandbox <b>${BOX.sandbox_id}</b></div>
+    <div>gpu <b>${BOX.gpu_spec}</b></div>
+    ${(BOX.nvidia_smi || []).slice(0, 2).map(l => `<div style="font-size:12px">${l}</div>`).join("")}
+    <div>uptime since start record <b>${h}h ${pad(m)}m ${pad(s)}s</b></div>`;
+}
+setInterval(boxcard, 1000);
 setInterval(refresh, 2000); refresh();
 </script>
 </body>

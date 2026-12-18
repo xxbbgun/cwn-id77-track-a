@@ -9,10 +9,13 @@ const verify = process.env.BUGHUNT === "verify";   // results kept apart from th
 // REAL=1: web started in GPU mode against the local model server (docker-compose.gpu-demo.yml).
 // Runs only specs/90-real.spec.mjs; the 61 mock-mode Test Cases skip that file.
 const real = process.env.REAL === "1";
+// GPU=1: web in GPU mode against NGINX on the Modal box; runs only specs/91-gpu.spec.mjs (GIFs of ขั้นที่ 6).
+const gpu = process.env.GPU === "1";
 
 export default defineConfig({
   testDir: "./specs",
-  ...(real ? { testMatch: /90-real\.spec\.mjs$/ } : { testIgnore: /90-real\.spec\.mjs$/ }),
+  ...(gpu ? { testMatch: /91-gpu\.spec\.mjs$/ } : real ? { testMatch: /90-real\.spec\.mjs$/ }
+    : { testIgnore: /9[01]-(real|gpu)\.spec\.mjs$/ }),
   workers: 1,                      // one shared database: Test Cases run one after another
   fullyParallel: false,
   retries: 0,
@@ -22,8 +25,8 @@ export default defineConfig({
   reporter: [
     ["list"],
     ["./gif-reporter.mjs", {
-      gifDir: real ? "../../evidence/gif-gpu-demo" : bughunt ? "../evidence/bughunt/gif" : verify ? ".tmp/bughunt-verify-gif" : "../../evidence/gif",
-      resultsFile: real ? ".tmp/results-real.json" : bughunt ? "../evidence/bughunt/results.json"
+      gifDir: gpu ? ".tmp/gpu-gif" : real ? "../../evidence/gif-gpu-demo" : bughunt ? "../evidence/bughunt/gif" : verify ? ".tmp/bughunt-verify-gif" : "../../evidence/gif",
+      resultsFile: gpu ? ".tmp/results-gpu.json" : real ? ".tmp/results-real.json" : bughunt ? "../evidence/bughunt/results.json"
         : verify ? "../evidence/bughunt/results-verify.json" : ".tmp/results.json",
     }],
   ],

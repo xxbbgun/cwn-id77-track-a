@@ -1,0 +1,32 @@
+{
+  "tag": "hw-77a-x7du74",
+  "base_model": "yolo11s.pt",
+  "method": "finetune",
+  "seed": 2661187656,
+  "epochs": 389,
+  "batch_size": 32,
+  "learning_rate": 0.01,
+  "image_size": 640,
+  "gpus": 1,
+  "conf_threshold": 0.4,
+  "selected_checkpoint": "best.pt",
+  "selected_from": "Ultralytics best.pt = highest fitness (0.1·mAP50 + 0.9·mAP50-95) on validation only",
+  "best_epoch_map50": 57,
+  "optimizer": "SGD",
+  "nbs": 32,
+  "time_budget_min": 50.0,
+  "train_seconds": 3017.4,
+  "total_optimizer_steps": 32274,
+  "raw_conf_floor": 0.1,
+  "splits_used": {
+    "train": "train (2,634)",
+    "val": "validation (458)",
+    "test": "not used"
+  },
+  "classes": {
+    "0": "car",
+    "1": "bus",
+    "2": "truck"
+  },
+  "agnostic_nms": false
+}

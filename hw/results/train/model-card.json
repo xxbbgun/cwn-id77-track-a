@@ -1,0 +1,60 @@
+{
+  "tag": "hw-77a-x7du74",
+  "base_model": "yolo11s.pt",
+  "train_seconds": 3017.4,
+  "best_epoch": 57,
+  "epochs": 389,
+  "seed": 2661187656,
+  "image_size": 640,
+  "classes": [
+    "car",
+    "bus",
+    "truck"
+  ],
+  "files": [
+    {
+      "name": "best.pt",
+      "sha256": "4ba78327e7ffc5b387952ddc0df9abec93d294a6047067e228d14ea47b2e9355",
+      "bytes": 19221971
+    }
+  ],
+  "conf_threshold": 0.4,
+  "agnostic_nms": false,
+  "val": {
+    "trained": {
+      "n": 458,
+      "status_matches": 320,
+      "status_agreement": 69.9,
+      "wape_car": 33.6,
+      "wape_bus": 54.4,
+      "wape_truck": 22.0,
+      "status_transitions": {
+        "ALERT->ALERT": 35,
+        "ALERT->OK": 3,
+        "ALERT->WARN": 18,
+        "OK->ALERT": 3,
+        "OK->OK": 116,
+        "OK->WARN": 69,
+        "WARN->ALERT": 10,
+        "WARN->OK": 35,
+        "WARN->WARN": 169
+      }
+    },
+    "baseline": {
+      "n": 458,
+      "status_matches": 239,
+      "status_agreement": 52.2,
+      "wape_car": 51.7,
+      "wape_bus": 205.4,
+      "wape_truck": 72.7,
+      "status_transitions": {
+        "ALERT->OK": 43,
+        "ALERT->WARN": 13,
+        "OK->OK": 165,
+        "OK->WARN": 23,
+        "WARN->OK": 140,
+        "WARN->WARN": 74
+      }
+    }
+  }
+}
