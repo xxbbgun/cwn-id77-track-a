@@ -35,7 +35,7 @@ flowchart LR
     NG --> P01 & P02 & P11 & P12
 ```
 
-- **web**: Next.js (App Router) · หน้าเว็บ API และกติกาอยู่ใน service เดียว · โค้ดกติกา (`lib/rules.js`) ใช้ชุดเดียวกันทั้ง 2 โหมด
+- **web**: Next.js (App Router) · หน้าเว็บ API และกติกาอยู่ใน service เดียว · โค้ดกติกา (`lib/rules.mjs`) ใช้ชุดเดียวกันทั้ง 2 โหมด
 - **Dispatcher**: loop เบื้องหลังใน process ของ web · ส่งงานพร้อมกันได้ `DISPATCH_CONCURRENCY` คำขอ (ค่าเริ่มต้น 4) · เป็นฝ่ายเรียก NGINX เสมอ เพราะเครื่องเช่าเรียกกลับมาหาเครื่องเราไม่ได้
 - **โหมด GPU**: เปิด SSH tunnel `ssh -N -L 18080:127.0.0.1:8080 root@<vast>` แล้วตั้ง `AI_MODE=gpu` · `AI_BASE_URL=http://host.docker.internal:18080` · `AI_API_KEY=<key>` ใน `.env` (ไม่ commit) · NGINX บนเครื่องเช่าจึง bind แค่ 127.0.0.1 ไม่เปิดพอร์ตสู่ภายนอก
 - **Serving บน GPU**: FastAPI + Ultralytics · Micro-batching (`MAX_BATCH`, รอ 5 ms) · 1–4 process ต่อ GPU จำนวนเท่ากันทั้ง 2 ใบ · พอร์ต GPU 0 `8101–8104` · GPU 1 `8201–8204`
@@ -302,8 +302,8 @@ docker compose up -d --build
 | รหัส | ตรวจ | ออกแบบรองรับที่ |
 |---|---|---|
 | V1 | เปิดระบบ · health · ล็อกอิน 4 บัญชี · รหัสผิด · รายการปกติได้ `OK` | 7.1 · 7.2 |
-| V2–V5 | ค่าขอบ R1–R4 | `lib/rules.js` · ขนาดภาพอ่านจากไฟล์จริง |
-| V6 | G7 | `lib/rules.js` |
+| V2–V5 | ค่าขอบ R1–R4 | `lib/rules.mjs` · ขนาดภาพอ่านจากไฟล์จริง |
+| V6 | G7 | `lib/rules.mjs` |
 | V7 | G1 · G2 | `POST /api/batches` |
 | V8 | G3 · `data-urgent` | `POST /api/batches` |
 | V9 | G4 ผ่าน `data-seq` | `pickNext()` หัวข้อ 6 |

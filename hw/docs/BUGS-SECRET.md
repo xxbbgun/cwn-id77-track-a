@@ -12,4 +12,4 @@
 | BUG-2 | R4 ภาพเล็กเกิน | ด้านสั้น **<** 320 → `INVALID` | ใช้ **≤** 320 | ภาพ 640 × 320 ได้ `INVALID` แทน `OK` · 319 และ 321 ยังถูก | TC-R4-2 |
 | BUG-3 | G3 งานด่วน | ชุดด่วน ≤ **5** ภาพ | รับได้ถึง **6** ภาพ | ชุดด่วน 6 ภาพถูกรับแทนที่จะถูกปฏิเสธ · 5 และ 7 ยังถูก | TC-G3-3 |
 
-ตำแหน่งในโค้ด: ทุกจุดอ่านค่าจาก `isBugMode()` ใน `hw/app/web/lib/rules.js` (R2, R4 ใน `evaluateStatus()` · G3 ใน `validateBatch()`)
+ตำแหน่งในโค้ด: ทุกจุดอ่านค่าจาก `isBugMode()` ใน `hw/app/web/lib/rules.mjs` (R2, R4 ใน `evaluateStatus()` · G3 ใน `validateBatch()`)
