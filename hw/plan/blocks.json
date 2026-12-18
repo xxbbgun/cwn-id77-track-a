@@ -1,0 +1,144 @@
+{
+  "goal": "สร้างระบบ RoadCount (แทร็ก A ข้อ 1 · ป้ายเครื่อง hw-77a-x7du74) ครบทั้งเว็บ Next.js + PostgreSQL Outbox + Dispatcher + โหมดจำลอง NGINX/mock-ai พอร์ต 3430 และชุด AI: เตรียมข้อมูล Francesco/vehicles-q0x2v, เทรน YOLO11s ไม่เกิน 60 นาที, GPU Serving FastAPI Micro-batching (8101-8104 / 8201-8204) + NGINX c1/c2/c3, eval ผ่าน NGINX, loadgen และ failover พร้อมชุดทดสอบ Playwright 61 TC",
+  "name": "roadcount",
+  "blocks": [
+    {
+      "id": "B01",
+      "title": "โครงโปรเจกต์ Docker Compose, .env.example, README และ Next.js scaffold",
+      "size": "S",
+      "depends_on": [],
+      "skill": "cyolo",
+      "difficulty": 1,
+      "output": "app/docker-compose.yml",
+      "done": "docker-compose.yml มี 5 service (web 127.0.0.1:3430, db, nginx, mock-ai-0, mock-ai-1) · .env.example รันโหมดจำลองได้ทันที (AI_MODE=mock, AI_API_KEY=mock-dev-key) · web/package.json, Dockerfile, next.config.mjs · README มีชื่อ รหัสพนักงาน ข้อแทร็ก A/B · .gitignore กัน .env และ storage state",
+      "detail": "อ้างอิง docs/DESIGN.md หัวข้อ 1 และ 7: สร้าง compose ที่ cp .env.example .env && docker compose up -d --build แล้วเว็บเปิดได้ · ห้ามมี key จริงใน repo"
+    },
+    {
+      "id": "B02",
+      "title": "เอกสารระยะ A: User Story, Requirement, Design, Test Data, BUGS-SECRET",
+      "size": "M",
+      "depends_on": [],
+      "skill": "docs",
+      "difficulty": 2,
+      "output": "docs/REQUIREMENTS.md",
+      "done": "USER-STORIES ≥ 15 เรื่องพร้อม MoSCoW และบทพูดที่มา · REQUIREMENTS มี FR, BR (G1-G12, R1-R4 พร้อมค่าขอบ 3 จุด), NFR ≥ 6 และตาราง Story→Req · DESIGN มี Mermaid 4 ภาพ + API contract + Outbox/Dispatcher · TEST-DATA ครอบทุกค่าขอบ · BUGS-SECRET 3 บั๊ก",
+      "detail": "อ่านบทสัมภาษณ์ใน 01_roadcount.md หัวข้อ 1.1 แล้วเขียนเอกสาร A1-A4 เป็นสัญญาของบล็อกอื่นทั้งหมด"
+    },
+    {
+      "id": "B03",
+      "title": "PostgreSQL schema, migration, seed บัญชีทดสอบ และ auth/session",
+      "size": "M",
+      "depends_on": ["B01", "B02"],
+      "skill": "cyolo",
+      "difficulty": 2,
+      "output": "app/web/lib/db.js",
+      "done": "lib/db.js สร้างตารางตาม ER ใน DESIGN.md (users, batches, items, detections, overrides, dispatcher_state, upstream_stats) แบบ idempotent · seed บัญชีทดสอบ · lib/auth.js + lib/password.js ทำ session cookie และ RBAC",
+      "detail": "อ้างอิง DESIGN.md หัวข้อ 2 (ER) · items มี status, seq, attempts, urgent, x_upstream, x_request_id · overrides เป็น append-only"
+    },
+    {
+      "id": "B04",
+      "title": "กติกา R1-R4, G7, BUG_MODE=1 และ unit test ค่าขอบ",
+      "size": "M",
+      "depends_on": ["B02"],
+      "skill": "review",
+      "worker": "yolo",
+      "max_rounds": 2,
+      "difficulty": 3,
+      "output": "app/web/lib/rules.mjs",
+      "done": "rules.mjs เป็นที่เดียวของกติกา: R1 T≤15 OK/16-30 WARN/≥31 ALERT, R2 T≥1 และ H×100>40T → WARN, R3 truck≥8 → ALERT, R4 ด้านสั้น<320 → INVALID, G7 INVALID>ALERT>WARN>OK · BUG_MODE=1 ฝัง 3 บั๊กตาม BUGS-SECRET.md · rules.test.mjs ผ่านทุกค่าขอบ",
+      "detail": "ผู้ตรวจต่างค่ายเช็กค่าขอบ 3 จุดของทุกกติกาเทียบ REQUIREMENTS.md · ใช้เลขจำนวนเต็มทั้งหมดเพื่อเลี่ยงปัดเศษ"
+    },
+    {
+      "id": "B05",
+      "title": "mock-ai-0/1 และ NGINX โหมดจำลอง (least_conn, Bearer, log_format hw)",
+      "size": "S",
+      "depends_on": ["B01"],
+      "skill": "cyolo",
+      "difficulty": 2,
+      "output": "app/mock-ai/server.js",
+      "done": "mock-ai อ่านจำนวนจากชื่อไฟล์ c<car>_b<bus>_t<truck> (อื่น ๆ = c5_b0_t0), poison → 500 เสมอ, fail2 → 500 เมื่อ `attempt` ใน body ≤ 2, ตรวจ Bearer · nginx template least_conn + passive failover + resolver + log_format hw + X-Request-Id/X-Upstream",
+      "detail": "อ้างอิง DESIGN.md หัวข้อ 5 (API contract) · schema ตอบกลับเดียวกับ server.py ของ GPU เพื่อให้เว็บสลับโหมดได้ด้วย env เท่านั้น"
+    },
+    {
+      "id": "B06",
+      "title": "Outbox Dispatcher (G3 urgent, G4 4:1 + seq, G5 retry 3 ครั้ง, G6) และ Telemetry",
+      "size": "L",
+      "depends_on": ["B03", "B04", "B05"],
+      "skill": "review",
+      "worker": "yolo",
+      "max_rounds": 2,
+      "difficulty": 4,
+      "output": "app/web/lib/dispatcher.js",
+      "done": "dispatcher หยิบงานด้วย FOR UPDATE SKIP LOCKED · สลับ urgent:ปกติ 4:1 และกำหนด seq ครั้งแรกเท่านั้น · retry ≤ 3 โดยส่งครั้งที่ (`attempt`) ใน body ตาม API contract ใน DESIGN.md เพื่อให้ mock นับถูกแม้ NGINX สลับ upstream · ตรวจ R4 จากขนาดภาพจริง · บันทึก X-Upstream ลง upstream_stats · /telemetry แสดง up/down ภายใน 30 วินาที",
+      "detail": "อ้างอิง DESIGN.md หัวข้อ 4 และ Sequence/State diagram · ผู้ตรวจต่างค่ายเน้น race ของ seq และการนับ attempt ข้าม upstream"
+    },
+    {
+      "id": "B07",
+      "title": "Next.js API routes (auth, batches, items, results, override, report, telemetry, test API)",
+      "size": "L",
+      "depends_on": ["B03", "B04"],
+      "skill": "yolo",
+      "difficulty": 3,
+      "output": "app/web/app/api/batches/route.js",
+      "done": "ทุก route ตาม API ใน DESIGN.md · G1/G2 ตรวจจำนวนและชนิดไฟล์ · override บันทึก append-only · report/csv ตรวจวันที่จริง · /api/test/* ใช้ได้เฉพาะ TEST_KEY",
+      "detail": "ทุกการตัดสินสถานะเรียก lib/rules.mjs เท่านั้น ห้ามเขียนกติกาซ้ำ"
+    },
+    {
+      "id": "B08",
+      "title": "หน้าเว็บทุกเส้นทาง + ResultsTable กรอบตรวจจับ + data-testid + build-stamp",
+      "size": "L",
+      "depends_on": ["B07"],
+      "skill": "yolo",
+      "difficulty": 3,
+      "output": "app/web/components/ResultsTable.js",
+      "done": "หน้า login, submit, results, report, telemetry มี data-testid ตามข้อกำหนดเพื่อการตรวจ · ResultsTable วาดกรอบตรงกับจำนวนที่นับได้ · โหมด mock ชื่อนอกแพทเทิร์นแสดงคำเตือนแทนกรอบปลอม · dialog ปิดด้วย Esc",
+      "detail": "อ้างอิง DESIGN.md หัวข้อ 6 (ข้อกำหนดของเว็บเพื่อการตรวจ V1-V17)"
+    },
+    {
+      "id": "B09",
+      "title": "เตรียมข้อมูล (split ตาม SEED) และเทรน YOLO11s ≤ 60 นาที",
+      "size": "L",
+      "depends_on": ["B02"],
+      "skill": "yolo",
+      "difficulty": 3,
+      "output": "app/ai/train/train.py",
+      "done": "prep_data.py แปลงคลาสดิบเป็น car/bus/truck ตาม RAW_TO_CLASS และแบ่ง train/val ตาม SEED 2661187656 พร้อม split.json + DATA-CARD · train.py หยุดเองภายใน 60 นาที เขียน train-log.csv, val-log.csv, curves.png, model-card.json · test_common.py ผ่าน",
+      "detail": "ห้ามใช้ภาพชุดวัดผลลับในการเทรน (กันข้อมูลรั่ว) · common.py เป็นที่เดียวของ ORDER และการแปลงคลาส"
+    },
+    {
+      "id": "B10",
+      "title": "GPU serving: FastAPI micro-batching, NGINX c1/c2/c3 และ launch.sh",
+      "size": "M",
+      "depends_on": ["B05", "B09"],
+      "skill": "cyolo",
+      "difficulty": 3,
+      "output": "app/ai/serve/server.py",
+      "done": "server.py รวมคำขอเป็น batch (MAX_BATCH, BATCH_WAIT_MS) ตอบ schema เดียวกับ mock · nginx_conf.py สร้าง nginx_c1.conf, nginx_c2.conf, nginx.conf (key อยู่ใน include นอก repo) · launch.sh เปิด/ปิดตามกลุ่ม GPU",
+      "detail": "พอร์ต 8101-8104 (GPU0) และ 8201-8204 (GPU1) · ไม่ตั้ง proxy_next_upstream_tries เพื่อให้ failover หา upstream ที่ยังอยู่ได้เสมอ"
+    },
+    {
+      "id": "B11",
+      "title": "eval ผ่าน NGINX, loadgen c1/c2/c3, failover และ summary.json",
+      "size": "M",
+      "depends_on": ["B10"],
+      "skill": "yolo",
+      "difficulty": 3,
+      "output": "app/ai/loadgen/loadgen.py",
+      "done": "run_eval.py ยิง 4 พร้อมกันตาม ORDER เขียน predictions.jsonl ตาม schema · metrics.py ใช้นิยามของ hw_checker (p95 nearest-rank, หน้าต่าง +10..+70 วินาที) · loadgen closed-loop + failover หยุดกลุ่ม GPU1 ที่วินาที 30 · summarize.py เขียน summary.json · test_metrics.py ผ่าน",
+      "detail": "ค่าเริ่มต้นตามโจทย์ทุกตัว ตัวเลือกย่อเวลามีไว้ซ้อมเท่านั้น"
+    },
+    {
+      "id": "B12",
+      "title": "รวมระบบ, smoke test และ Playwright 61 TC พร้อม GIF + TEST-REPORT",
+      "size": "L",
+      "depends_on": ["B06", "B08", "B11"],
+      "skill": "review",
+      "worker": "yolo",
+      "max_rounds": 2,
+      "difficulty": 4,
+      "output": "test/TEST-REPORT.md",
+      "done": "smoke.sh ผ่าน · Playwright รันครบ 61 TC ผ่านทั้งหมดและมี GIF ทุกข้อตามเพดานขนาด · TEST-REPORT แยกผลที่ไม่ผ่านเป็นเว็บผิด/แผนผิด/สคริปต์ผิด · TC-REAL-1 เทียบผลเว็บกับ model server ตรงกัน",
+      "detail": "อ้างอิง test/TEST-PLAN.md · fixture ที่ชื่อตรงกับจำนวนจริงในชุดข้อมูลใช้ภาพจริงพร้อมกรอบ label"
+    }
+  ]
+}

@@ -47,13 +47,20 @@ test("TC-REAL-1 GPU mode: real photos get the model server's counts and boxes on
   await login(page, "staff1");
   expect((await submitUI(page, files)).status).toBe(201);
   await waitIdle(page, 120_000);
-  const web = Object.fromEntries((await items(page)).map((i) => [i.filename, i]));
+  // Match web results to photos by file name only when the list is exactly the photos sent:
+  // same count, no duplicate names, none missing (review B12-r1 #1).
+  const list = await items(page);
+  const names = list.map((i) => i.filename);
+  expect(new Set(names).size).toBe(names.length);
+  expect([...names].sort()).toEqual([...PHOTOS].sort());
+  const web = Object.fromEntries(list.map((i) => [i.filename, i]));
   await page.goto("/results");
 
   for (const f of files) {
     const name = path.basename(f);
     const want = await direct(f);                        // same image straight to the model server
     const got = web[name];
+    expect(got, `web result for ${name}`).toBeDefined();
     expect(got.status).not.toBe("ERROR");
     expect(got.answer).toEqual(want.answer);             // web shows exactly what the model returned
     const nBoxes = want.raw.boxes.filter((b) => b.conf >= want.raw.conf_threshold).length;

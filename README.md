@@ -8,7 +8,7 @@ repository นี้: แทร็ก A ข้อ 1 RoadCount
 แทร็ก A: ข้อ 1 RoadCount
 github.com/xxbbgun/cwn-id77-track-a
 
-แทร็ก B: ข้อ <เลขข้อ> <ชื่อโจทย์>
+แทร็ก B: ข้อ 6 StormEye
 github.com/xxbbgun/cwn-id77-track-b
 
 ---

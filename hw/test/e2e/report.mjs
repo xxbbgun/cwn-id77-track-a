@@ -87,7 +87,7 @@ const exit = [
   ["E2 · Test Case ขั้นต่ำของไฟล์โจทย์ที่ผ่าน", `= ${MINIMUM.size}/${MINIMUM.size}`, `${minimumPassed.length}/${MINIMUM.size}`, minimumPassed.length === MINIMUM.size],
   ["E3 · Test Case ที่มี GIF", "= 100 %", `${withGif.length}/${tests.length}`, withGif.length === tests.length],
   ["E4 · GIF ที่อยู่ในเพดาน (≤ 3 MB และ ≤ 20 วินาที)", "= 100 %", `${gifOk.length}/${tests.length}`, gifOk.length === tests.length],
-  ["E5 · ข้อที่ไม่ผ่านและยังไม่จัดสาเหตุ", "= 0", `${failed.length}`, failed.length === 0],
+  ["E5 · ข้อที่ไม่ผ่านและยังไม่จัดสาเหตุ (เว็บผิด / แผนผิด / สคริปต์ผิด)", "= 0", `${failed.length}`, failed.length === 0],
 ];
 const allExit = exit.every((e) => e[3]);
 
