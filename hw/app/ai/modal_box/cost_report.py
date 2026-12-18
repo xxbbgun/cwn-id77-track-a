@@ -72,8 +72,8 @@ def main(bill_csv, hb_path, start_json, end_json, empty_txt):
     w(f"- **Hardware:** `{start['gpu_spec']}` = 2 × NVIDIA L40S (46,068 MiB ต่อใบ · driver 620.70.10) · {start['cpu']} CPU · {start['memory_mb'] // 1024} GiB RAM")
     w(f"- **Image:** `{start['image']}`")
     w(f"- **Status:** **TERMINATED** เมื่อ `{deleted:%Y-%m-%dT%H:%M:%SZ}` (หลัง heartbeat สุดท้าย `{hb[-1]['ts_utc']}`) · "
-      "ไม่มี sandbox และ container เหลือ ตาม `evidence/live/instances_empty.txt`")
-    w(f"- **ที่มาของตัวเลข:** `evidence/live/modal_billing.csv` จาก `modal billing report -r h --show-resources --csv` "
+      "ไม่มี sandbox และ container เหลือ ตาม `hw/evidence/live/instances_empty.txt`")
+    w(f"- **ที่มาของตัวเลข:** `hw/evidence/live/modal_billing.csv` จาก `modal billing report -r h --show-resources --csv` "
       "(Modal คิดเงินรายวินาที แยกตาม resource และสรุปเป็นช่วงชั่วโมง) แทน `vast_billing.csv`")
     if not complete:
         w(f"- ⚠️ **ร่าง:** ช่วงชั่วโมง `{deleted:%H}:00Z` ยังไม่ออกในบิล ต้อง export ใหม่หลัง `{deleted:%H}:00Z + 1 ชม.` แล้วรันสคริปต์ซ้ำ")
@@ -128,12 +128,15 @@ def main(bill_csv, hb_path, start_json, end_json, empty_txt):
         w(f"| `{h}` | `${r.get('L40S', 0):.4f}` | `${r.get('CPU', 0):.4f}` | `${r.get('Memory', 0):.4f}` "
           f"| `${r.get('Network Egress', 0):.6f}` | `${sum(r.values()):.4f}` |")
     w("")
-    w("## หลักฐานที่เก็บไว้ (branch `evidence-live`)\n")
+    w("## หลักฐานที่เก็บไว้\n")
+    w("branch `evidence-live` (recorder push ระหว่างรัน · ไม่ได้แก้หลังลบเครื่อง):")
     w("- `evidence/live/modal_instance_start.json` · `modal_instance_end.json` (ไม่มีค่าลับ · แทน `vast_instance_*.json`)")
-    w("- `evidence/live/instances_empty.txt` (ผล `Sandbox.list` · `modal app list` · `modal container list` หลังลบ)")
-    w("- `evidence/live/modal_billing.csv` (แทน `vast_billing.csv`) · `evidence/live/modal_backcheck.mp4` (แทน `vast_backcheck.mp4`)")
     w(f"- `evidence/live/heartbeat.jsonl` ({len(hb)} บรรทัด · จบที่ `seq={hb[-1]['seq']}`, `phase={hb[-1]['phase']}`, `reason={hb[-1]['reason']}`)")
-    w("- `evidence/live/timelapse/train.mp4` · `eval.mp4`")
+    w("- `evidence/live/timelapse/train.mp4` · `eval.mp4` · `frames/`\n")
+    w("branch `main` (ไฟล์ปิดงานจากเครื่องเราหลังลบเครื่อง):")
+    w("- `hw/evidence/live/instances_empty.txt` (ผล `Sandbox.list` · `modal app list` · `modal container list` หลังลบ)")
+    w("- `hw/evidence/live/modal_billing.csv` (แทน `vast_billing.csv`)")
+    w("- `hw/evidence/live/modal_backcheck.mp4` (แทน `vast_backcheck.mp4`)")
     print("\n".join(o))
 
 

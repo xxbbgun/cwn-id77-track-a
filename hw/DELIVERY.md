@@ -147,3 +147,5 @@
 | SSH tunnel ไป `:8080` | tunnel แบบ https ของ Modal ไปที่ NGINX `:8080` · NGINX ยังตรวจ `Authorization: Bearer` ทุกคำขอ |
 | `/proc/driver/nvidia/gpus/*/information` | ไม่มีใน Modal (gVisor) · recorder บันทึกเป็นค่าว่าง (`proc_gpu_information_sha256` = `{}`) โดยไม่แก้ recorder · GPU uuid 2 ค่ามาจาก `nvidia-smi` คงที่ตลอดทุกบรรทัด |
 | ค่า disk ใน cost | Modal ไม่คิดค่า disk แยก แต่คิด CPU และหน่วยความจำแทน ([cost.md](results/cost.md)) |
+
+ไฟล์ปิดงานที่ทำบนเครื่องเราหลังลบเครื่อง (`instances_empty.txt` · `modal_billing.csv` · `modal_backcheck.mp4`) เก็บไว้ที่ [`hw/evidence/live/`](evidence/live/) บน branch `main` · branch `evidence-live` มีเฉพาะสิ่งที่ recorder push ระหว่างรัน (heartbeat · timelapse · `modal_instance_*.json`) และไม่ได้ push เพิ่มจากเครื่องเรา

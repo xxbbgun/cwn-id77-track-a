@@ -63,6 +63,6 @@
 
 - `evidence/live/modal_instance_start.json` · `modal_instance_end.json` (ไม่มีค่าลับ · แทน `vast_instance_*.json`)
 - `evidence/live/instances_empty.txt` (ผล `Sandbox.list` · `modal app list` · `modal container list` หลังลบ)
-- `evidence/live/modal_billing.csv` (แทน `vast_billing.csv`) · `evidence/live/modal_backcheck.mp4` (แทน `vast_backcheck.mp4`)
+- `evidence/live/modal_billing.csv` (แทน `vast_billing.csv`) · `hw/evidence/live/modal_backcheck.mp4` บน branch `main` (แทน `vast_backcheck.mp4`)
 - `evidence/live/heartbeat.jsonl` (794 บรรทัด · จบที่ `seq=793`, `phase=teardown`, `reason=exit`)
 - `evidence/live/timelapse/train.mp4` · `eval.mp4`
