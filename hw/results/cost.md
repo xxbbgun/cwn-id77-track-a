@@ -5,9 +5,8 @@
 - **Label:** `hw-77a-x7du74` (tag ของ sandbox และชื่อ app) · **Nonce:** `x7du74bgz3m6`
 - **Hardware:** `L40S:2` = 2 × NVIDIA L40S (46,068 MiB ต่อใบ · driver 620.70.10) · 16 CPU · 64 GiB RAM
 - **Image:** `pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime`
-- **Status:** **TERMINATED** เมื่อ `2026-12-18T18:02:26Z` (หลัง heartbeat สุดท้าย `2026-12-18T18:02:17.376Z`) · ไม่มี sandbox และ container เหลือ ตาม `evidence/live/instances_empty.txt`
-- **ที่มาของตัวเลข:** `evidence/live/modal_billing.csv` จาก `modal billing report -r h --show-resources --csv` (Modal คิดเงินรายวินาที แยกตาม resource และสรุปเป็นช่วงชั่วโมง) แทน `vast_billing.csv`
-- ⚠️ **ร่าง:** ช่วงชั่วโมง `18:00Z` ยังไม่ออกในบิล ต้อง export ใหม่หลัง `18:00Z + 1 ชม.` แล้วรันสคริปต์ซ้ำ
+- **Status:** **TERMINATED** เมื่อ `2026-12-18T18:02:26Z` (หลัง heartbeat สุดท้าย `2026-12-18T18:02:17.376Z`) · ไม่มี sandbox และ container เหลือ ตาม `hw/evidence/live/instances_empty.txt`
+- **ที่มาของตัวเลข:** `hw/evidence/live/modal_billing.csv` จาก `modal billing report -r h --show-resources --csv` (Modal คิดเงินรายวินาที แยกตาม resource และสรุปเป็นช่วงชั่วโมง) แทน `vast_billing.csv`
 
 ## ช่วงเวลาเช่าและอัตราค่าบริการ
 
@@ -28,14 +27,14 @@
 
 | instance | ป้ายเครื่อง | GPU | ราคา/ชม. | เริ่ม (UTC) | จบ (UTC) | ค่า GPU | ค่า CPU + RAM | ค่า disk | ค่ารับส่งข้อมูล | **ยอดรวม (USD)** |
 |---|---|---|---:|---|---|---:|---:|---:|---:|---:|
-| `sb-f57w21tLJ1DHP53TXc9uu3` | `hw-77a-x7du74` | 2 × L40S | `$5.2488` | `2026-12-18 15:42:03` | `2026-12-18 18:02:26` | `$9.1496` | `$2.9168` | `$0.0000` | `$0.0005` | **`$12.0669`** |
+| `sb-f57w21tLJ1DHP53TXc9uu3` | `hw-77a-x7du74` | 2 × L40S | `$5.2488` | `2026-12-18 15:42:03` | `2026-12-18 18:02:26` | `$9.3044` | `$2.9662` | `$0.0000` | `$0.0005` | **`$12.2711`** |
 | app `ap-9inPWMYifGxZe7K9Y4CtYf` | `hw-77a-smoke` (smoke test · ลบแล้ว) | 2 × T4 | `$1.08` + CPU/RAM | 2026-12-18 | 2026-12-18 | `$0.0642` | `$0.0784` | `$0.0000` | `$0.0000` | `$0.1427` |
 | app `ap-OghNOFUhya4Z0qGKzDkGCf` | `hw-77a-smoke` (smoke test · ลบแล้ว) | 2 × T4 | `$1.08` + CPU/RAM | 2026-12-18 | 2026-12-18 | `$0.0012` | `$0.0014` | `$0.0000` | `$0.0000` | `$0.0027` |
 | app `ap-nSial1IjKVCMSuRpoOvY9F` | `hw-77a-smoke` (smoke test · ลบแล้ว) | 2 × T4 | `$1.08` + CPU/RAM | 2026-12-18 | 2026-12-18 | `$0.0024` | `$0.0028` | `$0.0000` | `$0.0000` | `$0.0052` |
-| **รวมทุกเครื่องของข้อนี้** | | | | | | | | | | **`$12.2175`** |
+| **รวมทุกเครื่องของข้อนี้** | | | | | | | | | | **`$12.4216`** |
 
 - แถว smoke test คือ sandbox 2 × T4 ที่เปิดทดสอบเครื่องมือก่อนงานจริง (ไม่มี recorder · ลบแล้วทุกตัว) แยกแถวตามที่โจทย์กำหนด
-- **ตรวจกับ heartbeat (K12):** อัตรา `$5.2488/h` × ช่วง heartbeat `2.3347 h` = `$12.2544` ต่างจากยอดในบิล `-1.6%` (ส่วนต่างคือเวลาบูตก่อน recorder และเวลาหลัง heartbeat สุดท้ายจนลบ)
+- **ตรวจกับ heartbeat (K12):** อัตรา `$5.2488/h` × ช่วง heartbeat `2.3347 h` = `$12.2544` ต่างจากยอดในบิล `+0.1%` (ส่วนต่างคือเวลาบูตก่อน recorder และเวลาหลัง heartbeat สุดท้ายจนลบ)
 
 ## การกระจายเวลาตาม Phase (จาก `heartbeat.jsonl`)
 
@@ -58,11 +57,16 @@
 | `2026-12-18T15:00:00` | `$1.1896` | `$0.2262` | `$0.1530` | `$0.000039` | `$1.5688` |
 | `2026-12-18T16:00:00` | `$3.9800` | `$0.7568` | `$0.5120` | `$0.000293` | `$5.2491` |
 | `2026-12-18T17:00:00` | `$3.9800` | `$0.7568` | `$0.5120` | `$0.000193` | `$5.2490` |
+| `2026-12-18T18:00:00` | `$0.1548` | `$0.0294` | `$0.0199` | `$0.000000` | `$0.2041` |
 
-## หลักฐานที่เก็บไว้ (branch `evidence-live`)
+## หลักฐานที่เก็บไว้
 
+branch `evidence-live` (recorder push ระหว่างรัน · ไม่ได้แก้หลังลบเครื่อง):
 - `evidence/live/modal_instance_start.json` · `modal_instance_end.json` (ไม่มีค่าลับ · แทน `vast_instance_*.json`)
-- `evidence/live/instances_empty.txt` (ผล `Sandbox.list` · `modal app list` · `modal container list` หลังลบ)
-- `evidence/live/modal_billing.csv` (แทน `vast_billing.csv`) · `hw/evidence/live/modal_backcheck.mp4` บน branch `main` (แทน `vast_backcheck.mp4`)
 - `evidence/live/heartbeat.jsonl` (794 บรรทัด · จบที่ `seq=793`, `phase=teardown`, `reason=exit`)
-- `evidence/live/timelapse/train.mp4` · `eval.mp4`
+- `evidence/live/timelapse/train.mp4` · `eval.mp4` · `frames/`
+
+branch `main` (ไฟล์ปิดงานจากเครื่องเราหลังลบเครื่อง):
+- `hw/evidence/live/instances_empty.txt` (ผล `Sandbox.list` · `modal app list` · `modal container list` หลังลบ)
+- `hw/evidence/live/modal_billing.csv` (แทน `vast_billing.csv`)
+- `hw/evidence/live/modal_backcheck.mp4` (แทน `vast_backcheck.mp4`)
