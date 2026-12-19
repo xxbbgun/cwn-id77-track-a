@@ -1,0 +1,31 @@
+2026-12-18T18:02:26Z modal sandbox list after terminate
+terminated: sb-f57w21tLJ1DHP53TXc9uu3 (label hw-77a-x7du74)
+running sandboxes in app hw-77a-x7du74: 0
+
+$ modal app list
+Apps
+                                                                                
+                              Descript                      Created    Stopped  
+  App ID                      ion        State      Tasks   at         at       
+ ────────────────────────────────────────────────────────────────────────────── 
+  ap-0KMIzpZjD4A5hnN0v35p8t   hw-77a-x   deployed   0       2026-12-            
+                              7du74                         18 22:41            
+                                                            +07
+
+2026-12-18T18:02:34Z after modal app stop hw-77a-x7du74
+$ modal app list
+Apps
+                                                                                
+                              Descript                     Created    Stopped   
+  App ID                      ion        State     Tasks   at         at        
+ ────────────────────────────────────────────────────────────────────────────── 
+  ap-0KMIzpZjD4A5hnN0v35p8t   hw-77a-x   stopped   0       2026-12-   2026-12-  
+                              7du74                        18 22:41   19 01:02  
+                                                           +07        +07       
+                                                                                
+$ modal container list
+Active Containers in environment: 
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━┳━━━━━━━━━━━━┓
+┃ Container ID                  ┃ App ID                    ┃ App Name ┃ Start Time ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━╇━━━━━━━━━━━━┩
+└───────────────────────────────┴───────────────────────────┴──────────┴────────────┘
