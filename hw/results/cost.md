@@ -61,12 +61,12 @@
 
 ## หลักฐานที่เก็บไว้
 
-branch `evidence-live` (recorder push ระหว่างรัน · ไม่ได้แก้หลังลบเครื่อง):
+branch `evidence-live` (recorder push ระหว่างรัน · หลัง heartbeat สุดท้ายมีแค่ commit ปิดงาน `33b4482` ที่ push จากเครื่องเรา เพิ่ม 3 ไฟล์ปิดงานด้านล่าง ไม่แก้ไฟล์อื่น):
 - `evidence/live/modal_instance_start.json` · `modal_instance_end.json` (ไม่มีค่าลับ · แทน `vast_instance_*.json`)
 - `evidence/live/heartbeat.jsonl` (794 บรรทัด · จบที่ `seq=793`, `phase=teardown`, `reason=exit`)
 - `evidence/live/timelapse/train.mp4` · `eval.mp4` · `frames/`
 
-branch `main` (ไฟล์ปิดงานจากเครื่องเราหลังลบเครื่อง):
+ไฟล์ปิดงานจากเครื่องเราหลังลบเครื่อง: อยู่บน `main` ที่ `hw/evidence/live/` และบน `evidence-live` ที่ `evidence/live/` (commit `33b4482` · ขั้นที่ 7 ข้อ 6):
 - `hw/evidence/live/instances_empty.txt` (ผล `Sandbox.list` · `modal app list` · `modal container list` หลังลบ)
 - `hw/evidence/live/modal_billing.csv` (แทน `vast_billing.csv`)
 - `hw/evidence/live/modal_backcheck.mp4` (แทน `vast_backcheck.mp4`)

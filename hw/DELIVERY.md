@@ -148,4 +148,4 @@
 | `/proc/driver/nvidia/gpus/*/information` | ไม่มีใน Modal (gVisor) · recorder บันทึกเป็นค่าว่าง (`proc_gpu_information_sha256` = `{}`) โดยไม่แก้ recorder · GPU uuid 2 ค่ามาจาก `nvidia-smi` คงที่ตลอดทุกบรรทัด |
 | ค่า disk ใน cost | Modal ไม่คิดค่า disk แยก แต่คิด CPU และหน่วยความจำแทน ([cost.md](results/cost.md)) |
 
-ไฟล์ปิดงานที่ทำบนเครื่องเราหลังลบเครื่อง (`instances_empty.txt` · `modal_billing.csv` · `modal_backcheck.mp4`) เก็บไว้ที่ [`hw/evidence/live/`](evidence/live/) บน branch `main` · branch `evidence-live` มีเฉพาะสิ่งที่ recorder push ระหว่างรัน (heartbeat · timelapse · `modal_instance_*.json`) และไม่ได้ push เพิ่มจากเครื่องเรา
+ไฟล์ปิดงาน 3 ไฟล์ (`instances_empty.txt` · `modal_billing.csv` · `modal_backcheck.mp4`) อยู่ทั้งบน `main` ([`hw/evidence/live/`](evidence/live/)) และใน commit ปิดงาน `33b4482` บน `evidence-live` (`evidence/live/`) ซึ่ง push จากเครื่องเราหลัง heartbeat สุดท้ายตามขั้นที่ 7 ข้อ 6 (เพิ่มแค่ 3 ไฟล์นี้ ไม่แก้ไฟล์อื่น) · นอกจาก commit นี้ ทุกอย่างบน `evidence-live` เป็นสิ่งที่ recorder push ระหว่างรัน (heartbeat · timelapse · `modal_instance_*.json`)
